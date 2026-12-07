@@ -1092,13 +1092,6 @@
       const url = getServiceUrl();
       return /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url);
     }
-      return "";
-    }
-
-    function hasValidServiceUrl() {
-      const url = getServiceUrl();
-      return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url);
-    }
 
     /* ==========================================================================
        2. CONTROLADOR AUTOCONTENIDO DE COMPONENTES UI (MODALES, PESTAÑAS, TOAST)
@@ -2303,7 +2296,7 @@
       } else if (action === "test-api") {
         const rawUrl = (document.getElementById("inputGasApiUrl").value || "").trim();
         const fb = document.getElementById("apiTestFeedback");
-        if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(rawUrl)) {
+        if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(rawUrl)) {
           fb.className = "alert alert-warning py-2 px-3 small mb-0";
           fb.textContent = "Ingrese una URL válida de implementación de Google Apps Script.";
           fb.classList.remove("d-none");
