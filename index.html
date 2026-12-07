@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGR-INEI | Sistema Web de Gestión de Requerimientos Informáticos</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3.3 CSS & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO INSTITUCIONAL - INEI (PROYECTO ASCENSO DOCENTE 2026)
+       ========================================================================== */
+    :root {
+      --inei-navy-dark: #0F2C59;
+      --inei-navy: #1B4965;
+      --inei-steel: #2B6CB0;
+      --inei-bg: #F4F6F9;
+      --inei-surface: #FFFFFF;
+      --inei-border: #DCE3EC;
+      --inei-text: #1E293B;
+      --inei-muted: #64748B;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--inei-bg);
+      color: var(--inei-text);
+      font-size: 0.92rem;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Overlay de Carga Cloud (GAS / Drive) */
+    .cloud-loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 44, 89, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cloud-loader-box {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 1.4rem 2rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      max-width: 340px;
+    }
+
+    /* Encabezado Institucional */
+    .navbar-inei {
+      background: linear-gradient(135deg, var(--inei-navy-dark) 0%, var(--inei-navy) 100%);
+      border-bottom: 3px solid var(--inei-steel);
+      box-shadow: 0 2px 10px rgba(15, 44, 89, 0.16);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    /* Tarjetas KPI */
+    .kpi-box {
+      background: var(--inei-surface);
+      border: 1px solid var(--inei-border);
+      border-left: 4px solid var(--inei-steel);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      height: 100%;
+    }
+    .kpi-box.kpi-navy { border-left-color: var(--inei-navy-dark); }
+    .kpi-box.kpi-warning { border-left-color: #D97706; }
+    .kpi-box.kpi-success { border-left-color: #16A34A; }
+
+    /* Pestañas de Módulos Funcionales */
+    .nav-modules {
+      background: var(--inei-surface);
+      border: 1px solid var(--inei-border);
+      border-radius: 12px;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    .nav-modules .nav-link {
+      color: var(--inei-muted);
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      transition: all 0.16s ease;
+    }
+
+    .nav-modules .nav-link:hover {
+      color: var(--inei-navy-dark);
+      background-color: #F1F5F9;
+    }
+
+    .nav-modules .nav-link.active {
+      background-color: var(--inei-navy-dark);
+      color: #FFFFFF;
+    }
+
+    /* Paneles y Botones */
+    .card-panel {
+      background: var(--inei-surface);
+      border: 1px solid var(--inei-border);
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(15, 44, 89, 0.04);
+    }
+
+    .btn-inei {
+      background-color: var(--inei-navy-dark);
+      border-color: var(--inei-navy-dark);
+      color: #FFFFFF;
+      font-weight: 500;
+      border-radius: 8px;
+    }
+
+    .btn-inei:hover:not(:disabled) {
+      background-color: var(--inei-navy);
+      border-color: var(--inei-navy);
+      color: #FFFFFF;
+    }
+
+    /* Códigos y Etiquetas */
+    .code-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: #EFF6FF;
+      color: var(--inei-navy-dark);
+      border: 1px solid #BFDBFE;
+      padding: 0.22rem 0.52rem;
+      border-radius: 6px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .badge-pill-status {
+      font-weight: 600;
+      font-size: 0.74rem;
+      padding: 0.34rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    /* Tablas */
+    .table-clean thead th {
+      background-color: #F8FAFC;
+      color: var(--inei-navy-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 2px solid var(--inei-border);
+      padding: 0.75rem;
+      white-space: nowrap;
+    }
+
+    .table-clean tbody td {
+      padding: 0.8rem 0.75rem;
+      vertical-align: middle;
+      border-bottom: 1px solid #EDF2F7;
+    }
+
+    .table-clean tbody tr:hover {
+      background-color: #F8FBFF;
+    }
+
+    /* Línea de tiempo de Cambio de Estado */
+    .timeline-list {
+      position: relative;
+      padding-left: 1.65rem;
+      border-left: 2px solid #CBD5E1;
+      margin-left: 0.5rem;
+    }
+
+    .timeline-entry {
+      position: relative;
+      background: #F8FAFC;
+      border: 1px solid var(--inei-border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .timeline-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-marker {
+      position: absolute;
+      left: -2.12rem;
+      top: 1rem;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--inei-steel);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 2px var(--inei-steel);
+    }
+
+    .timeline-entry.latest .timeline-marker {
+      background: #16A34A;
+      box-shadow: 0 0 0 2px #16A34A;
+    }
+
+    /* Tarjetas del Flujo de Validación en 3 Etapas */
+    .validation-step-card {
+      border: 1.5px solid var(--inei-border);
+      border-radius: 12px;
+      background: #FFFFFF;
+      padding: 1.2rem;
+      height: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .validation-step-card.completed {
+      border-color: #86EFAC;
+      background-color: #F0FDF4;
+    }
+
+    .validation-step-card.active-turn {
+      border-color: var(--inei-steel);
+      box-shadow: 0 4px 14px rgba(43, 108, 176, 0.12);
+    }
+
+    .step-number-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* Zona Drag & Drop */
+    .file-dropzone {
+      border: 2px dashed #94A3B8;
+      border-radius: 10px;
+      background-color: #F8FAFC;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .file-dropzone:hover,
+    .file-dropzone.dragover {
+      border-color: var(--inei-steel);
+      background-color: #EFF6FF;
+    }
+
+    .modal-header-inei {
+      background: linear-gradient(135deg, var(--inei-navy-dark) 0%, var(--inei-navy) 100%);
+      color: #FFFFFF;
+    }
+
+    .modal-header-inei .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    /* Pantalla de Login */
+    .login-backdrop {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #1B4965 0%, #0F2C59 60%, #091C3A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .login-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+    }
+
+    .login-card-header {
+      background: linear-gradient(135deg, #0F2C59 0%, #1B4965 100%);
+      border-bottom: 3px solid #2B6CB0;
+      padding: 1.5rem 1.75rem 1.35rem;
+      color: #FFFFFF;
+    }
+
+    .quick-role-btn {
+      text-align: left;
+      border: 1px solid var(--inei-border);
+      background: #F8FAFC;
+      border-radius: 9px;
+      padding: 0.6rem 0.8rem;
+      transition: all 0.15s ease;
+    }
+
+    .quick-role-btn:hover {
+      background: #EFF6FF;
+      border-color: var(--inei-steel);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       OVERLAY DE SINCRONIZACIÓN CON GOOGLE APPS SCRIPT / GOOGLE DRIVE
+       ======================================================================== -->
+  <div id="cloudLoaderOverlay" class="cloud-loader-overlay d-none">
+    <div class="cloud-loader-box">
+      <div class="spinner-border text-primary mb-2" role="status"></div>
+      <div class="fw-bold small text-dark" id="cloudLoaderTitle">Conectando con Google Cloud...</div>
+      <div class="text-muted mt-1" style="font-size: 0.75rem;" id="cloudLoaderSub">Sincronizando datos en Sheets y Drive</div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PANTALLA DE INICIO DE SESIÓN POR ROL
+       ======================================================================== -->
+  <section id="loginScreen" class="login-backdrop">
+    <div class="login-card">
+      <div class="login-card-header">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="brand-icon">
+              <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <div>
+              <span class="badge bg-light text-dark fw-bold mb-1" style="font-size: 0.68rem;">INEI · CONTROL DE ACCESO POR ROL</span>
+              <h1 class="h5 fw-bold mb-0">SGR-INEI · Inicio de Sesión</h1>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalConfigApi" title="Configurar URL de Google Apps Script">
+            <i class="bi bi-cloud-check"></i>
+          </button>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+          <p class="small text-white-50 mb-0">
+            Proyecto: <strong class="text-white">Evaluación Docente 2026</strong>
+          </p>
+          <span id="loginApiStatusBadge" class="badge bg-warning text-dark font-mono" style="font-size: 0.68rem;">Modo Local</span>
+        </div>
+      </div>
+
+      <div class="p-4">
+        <div id="loginErrorAlert" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
+
+        <form id="formLogin" novalidate>
+          <div class="mb-3">
+            <label for="loginEmailInput" class="form-label small fw-semibold">Correo Institucional <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-envelope-fill text-primary"></i></span>
+              <input type="email" id="loginEmailInput" class="form-control" placeholder="usuario@inei.gob.pe" value="eorihuela@inei.gob.pe" required />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="loginPassInput" class="form-label small fw-semibold">Contraseña <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-key-fill text-primary"></i></span>
+              <input type="password" id="loginPassInput" class="form-control" placeholder="Ingrese contraseña" value="inei2026" required />
+              <button type="button" class="btn btn-outline-secondary" id="togglePassBtn" title="Mostrar u ocultar contraseña">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-inei py-2 fw-semibold">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Ingresar al Sistema
+            </button>
+          </div>
+        </form>
+
+        <div class="border-top pt-3 mt-2">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-muted text-uppercase" style="font-size: 0.71rem;">
+              <i class="bi bi-people-fill me-1 text-primary"></i>Acceso Rápido — Roles del Sistema
+            </span>
+            <span class="badge bg-light text-secondary border font-mono" style="font-size: 0.68rem;">Clave: inei2026</span>
+          </div>
+
+          <div class="d-flex flex-column gap-2">
+            <button type="button" class="quick-role-btn w-100" onclick="quickLogin('areausuaria@inei.gob.pe')">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold small text-dark">Coord. Dirección Nacional Evaluación</span>
+                <span class="badge bg-info text-dark">AU · Área Usuaria</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.72rem;">Registra requerimientos, subsana observaciones y otorga o rechaza Visto Bueno</div>
+            </button>
+
+            <button type="button" class="quick-role-btn w-100" onclick="quickLogin('eorihuela@inei.gob.pe')">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold small text-dark">Eder Paulo Orihuela Espejo</span>
+                <span class="badge bg-primary">EC · Especialista Calidad</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.72rem;">Registra, actualiza estado, observa, subsana y deriva Visto Bueno</div>
+            </button>
+
+            <button type="button" class="quick-role-btn w-100" onclick="quickLogin('lhiguchi@inei.gob.pe')">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold small text-dark">Ing. Luis Alberto Higuchi</span>
+                <span class="badge bg-success">RP · Responsable Proyecto</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.72rem;">Consulta, previsualiza/descarga archivos y reportes, y otorga o rechaza Conformidad</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       APLICACIÓN PRINCIPAL (PROTEGIDA POR ROL)
+       ======================================================================== -->
+  <div id="appWrapper" class="d-none">
+
+    <!-- Encabezado Institucional -->
+    <header class="navbar-inei text-white py-3">
+      <div class="container-fluid px-3 px-lg-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="brand-icon">
+              <i class="bi bi-building-check"></i>
+            </div>
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-light text-dark fw-bold" style="font-size: 0.7rem;">INEI</span>
+                <h1 class="h5 fw-bold mb-0">SGR-INEI · Gestión de Requerimientos Informáticos</h1>
+              </div>
+              <p class="mb-0 text-white-50 small mt-1">
+                Proyecto: <strong class="text-white">Evaluación Docente para el Ascenso 2026</strong> · Área de Sistemas y Monitoreo Informático
+              </p>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- Estado de conexión Google Apps Script / Drive -->
+            <button type="button" id="navbarCloudBtn" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalConfigApi" title="Configurar conexión Google Apps Script y Google Drive">
+              <i class="bi bi-cloud-check-fill"></i>
+              <span id="navbarCloudText" class="small fw-semibold">Modo Local</span>
+            </button>
+
+            <!-- Botón Sincronizar con Google Sheets -->
+            <button type="button" id="btnSyncNow" class="btn btn-sm btn-outline-info d-none" onclick="syncFromGoogleCloud(true)" title="Actualizar datos desde Google Sheets">
+              <i class="bi bi-arrow-repeat"></i>
+            </button>
+
+            <!-- Selector rápido de rol -->
+            <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-3 px-2 py-1 d-flex align-items-center gap-2">
+              <i class="bi bi-person-badge fs-5 text-white"></i>
+              <div class="lh-sm">
+                <div class="text-white-50" style="font-size: 0.67rem;">Rol Activo:</div>
+                <select id="quickProfileSwitcher" class="form-select form-select-sm bg-transparent text-white border-0 p-0 fw-semibold" style="font-size: 0.78rem; box-shadow: none;">
+                  <option value="areausuaria@inei.gob.pe" class="text-dark">AU · Área Usuaria (Coord. Evaluación)</option>
+                  <option value="eorihuela@inei.gob.pe" class="text-dark">EC · Especialista Calidad (Eder Orihuela)</option>
+                  <option value="lhiguchi@inei.gob.pe" class="text-dark">RP · Responsable Proyecto (Ing. L. Higuchi)</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalMatrizPermisos" title="Ver permisos por rol">
+              <i class="bi bi-shield-check me-1"></i>Permisos
+            </button>
+
+            <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#modalResetDemo" title="Restaurar registros iniciales">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+
+            <button type="button" class="btn btn-sm btn-danger fw-semibold" onclick="logoutUser()" title="Cerrar sesión">
+              <i class="bi bi-box-arrow-right me-1"></i>Salir
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cinta informativa de funcionalidades habilitadas para el rol activo -->
+    <div id="roleContextBanner" class="bg-primary-subtle border-bottom border-primary-subtle text-dark py-2 px-3 px-lg-4 small">
+      <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span id="roleContextText"></span>
+        <span class="badge bg-dark font-mono">OTIN: Desarrollo externo sin acceso directo</span>
+      </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="container-fluid px-3 px-lg-4 py-4">
+
+      <!-- Indicadores Resumen (KPIs) -->
+      <div class="row g-3 mb-4" id="kpiRow"></div>
+
+      <!-- Navegación de los 4 Módulos Operativos -->
+      <ul class="nav nav-pills nav-modules mb-4" id="coreTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-registro" data-bs-toggle="pill" data-bs-target="#pane-registro" type="button" role="tab">
+            <i class="bi bi-journal-text me-1"></i>1. Registro y Consulta
+            <span class="badge bg-secondary ms-1" id="badgeTotalReq">0</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-seguimiento" data-bs-toggle="pill" data-bs-target="#pane-seguimiento" type="button" role="tab">
+            <i class="bi bi-arrow-repeat me-1"></i>2. Seguimiento, Observaciones y Subsanación
+            <span class="badge bg-danger ms-1" id="badgeOpenObs">0</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-archivos" data-bs-toggle="pill" data-bs-target="#pane-archivos" type="button" role="tab">
+            <i class="bi bi-file-earmark-richtext me-1"></i>3. Archivos y Vista Previa (Drive)
+            <span class="badge bg-primary ms-1" id="badgeTotalFiles">0</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-validacion" data-bs-toggle="pill" data-bs-target="#pane-validacion" type="button" role="tab">
+            <i class="bi bi-check2-all me-1"></i>4. Validación (VB · Derivación · Conformidad)
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="coreTabsContent">
+
+        <!-- ====================================================================
+             MÓDULO 1: REGISTRO Y CONSULTA
+             ==================================================================== -->
+        <div class="tab-pane fade show active" id="pane-registro" role="tabpanel">
+          <div class="card-panel p-3 p-md-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+              <div>
+                <h2 class="h5 fw-bold mb-1" style="color: var(--inei-navy-dark);">
+                  <i class="bi bi-folder2-open me-2 text-primary"></i>Registro y Consulta de Requerimientos
+                </h2>
+                <p class="text-muted small mb-0">
+                  Registro centralizado con código único, área de origen y consulta filtrable por código y estado.
+                </p>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-success btn-sm px-3 py-2 fw-semibold" onclick="descargarReporteCSV()" title="Descargar reporte consolidado">
+                  <i class="bi bi-file-earmark-spreadsheet me-1"></i>Descargar Reporte
+                </button>
+                <button type="button" id="btnNuevoRequerimiento" class="btn btn-inei btn-sm px-3 py-2" onclick="openModalNuevoRequerimiento()">
+                  <i class="bi bi-plus-circle me-1"></i>Nuevo Requerimiento
+                </button>
+              </div>
+            </div>
+
+            <!-- Filtros por Código y Por Estado -->
+            <div class="bg-light border rounded-3 p-3 mb-3">
+              <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-5">
+                  <label for="filterReqCodigo" class="form-label small fw-semibold mb-1">Filtrar por Código o Descripción</label>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" id="filterReqCodigo" class="form-control" placeholder="Ej. REQ-2026-001 o palabra clave..." />
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="filterReqEstado" class="form-label small fw-semibold mb-1">Filtrar por Estado</label>
+                  <select id="filterReqEstado" class="form-select form-select-sm">
+                    <option value="">Todos los estados</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-3 d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="resetReqFilters()">
+                    <i class="bi bi-eraser me-1"></i>Limpiar Filtros
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla Principal de Requerimientos -->
+            <div class="table-responsive">
+              <table class="table table-clean align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Código Único</th>
+                    <th>Área de Origen</th>
+                    <th>Descripción del Requerimiento</th>
+                    <th>Registrado Por</th>
+                    <th>Estado Actual</th>
+                    <th>Flujo Validación</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="reqTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="emptyReqMessage" class="text-center py-5 d-none">
+              <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+              <p class="text-muted small mb-2">No se encontraron requerimientos que coincidan con los filtros seleccionados.</p>
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="resetReqFilters()">Mostrar todos los registros</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             MÓDULO 2: SEGUIMIENTO, OBSERVACIONES Y SUBSANACIÓN
+             ==================================================================== -->
+        <div class="tab-pane fade" id="pane-seguimiento" role="tabpanel">
+          <div class="card-panel p-3 p-md-4 mb-4">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-lg-5">
+                <label for="segReqSelector" class="form-label small fw-bold text-uppercase text-muted mb-1">
+                  <i class="bi bi-bullseye me-1 text-primary"></i>Requerimiento Seleccionado
+                </label>
+                <select id="segReqSelector" class="form-select fw-semibold"></select>
+              </div>
+              <div class="col-12 col-lg-7" id="segReqSummaryCard"></div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <!-- Columna Izquierda: Actualización de Estado + Historial -->
+            <div class="col-12 col-lg-5">
+              <div class="card-panel p-3 p-md-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <h3 class="h6 fw-bold mb-0" style="color: var(--inei-navy-dark);">
+                    <i class="bi bi-arrow-left-right me-1 text-primary"></i>Actualizar Estado
+                  </h3>
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Especialista Calidad</span>
+                </div>
+                <p class="small text-muted mb-3">
+                  Conserva el estado previo, el nuevo estado, el autor y la fecha de actualización.
+                </p>
+
+                <form id="formActualizarEstado">
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Estado Previo</label>
+                    <input type="text" id="segEstadoPrevioInput" class="form-control form-control-sm bg-light fw-semibold" readonly />
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="segNuevoEstadoSelect" class="form-label small fw-semibold mb-1">Nuevo Estado <span class="text-danger">*</span></label>
+                    <select id="segNuevoEstadoSelect" class="form-select form-select-sm" required></select>
+                  </div>
+
+                  <button type="submit" id="btnGuardarEstado" class="btn btn-inei btn-sm w-100 fw-semibold">
+                    <i class="bi bi-check2-circle me-1"></i>Registrar Cambio de Estado
+                  </button>
+                </form>
+              </div>
+
+              <!-- Historial de Cambios de Estado -->
+              <div class="card-panel p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <h3 class="h6 fw-bold mb-0" style="color: var(--inei-navy-dark);">
+                    <i class="bi bi-clock-history me-1 text-primary"></i>Historial de Estados
+                  </h3>
+                  <span class="badge bg-light text-dark border font-mono small" id="segHistoryCount">0</span>
+                </div>
+                <div id="segTimelineContainer" class="timeline-list"></div>
+              </div>
+            </div>
+
+            <!-- Columna Derecha: Observaciones y Subsanaciones -->
+            <div class="col-12 col-lg-7">
+              <div class="card-panel p-3 p-md-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <h3 class="h6 fw-bold text-danger mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Registrar Observación del Requerimiento
+                  </h3>
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Especialista Calidad</span>
+                </div>
+                <p class="small text-muted mb-3">
+                  Documenta puntos que requieren aclaración o corrección vinculados al requerimiento.
+                </p>
+
+                <form id="formNuevaObservacion">
+                  <div class="mb-2">
+                    <textarea id="obsDescripcionInput" class="form-control form-control-sm" rows="2" placeholder="Describa la observación detectada durante la revisión funcional..." required></textarea>
+                  </div>
+                  <div class="d-flex justify-content-end">
+                    <button type="submit" id="btnGuardarObs" class="btn btn-danger btn-sm px-3 fw-semibold">
+                      <i class="bi bi-plus-circle me-1"></i>Registrar Observación
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="card-panel p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                  <div>
+                    <h3 class="h6 fw-bold mb-0" style="color: var(--inei-navy-dark);">
+                      <i class="bi bi-chat-left-text me-1 text-danger"></i>Observaciones y Subsanaciones Vinculadas
+                    </h3>
+                    <div class="text-muted" style="font-size: 0.74rem;">
+                      Subsanar registra una respuesta vinculada a la observación sin modificar automáticamente el estado general.
+                    </div>
+                  </div>
+                  <span class="badge bg-light text-dark border font-mono" id="obsReqCountBadge">0 obs.</span>
+                </div>
+
+                <div id="obsListContainer" class="d-flex flex-column gap-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             MÓDULO 3: ARCHIVOS Y VISTA PREVIA (GOOGLE DRIVE)
+             ==================================================================== -->
+        <div class="tab-pane fade" id="pane-archivos" role="tabpanel">
+          <div class="row g-4">
+            <div class="col-12 col-lg-5">
+              <div class="card-panel p-3 p-md-4">
+                <h3 class="h6 fw-bold mb-1" style="color: var(--inei-navy-dark);">
+                  <i class="bi bi-cloud-arrow-up-fill me-1 text-primary"></i>Vincular Archivo al Requerimiento
+                </h3>
+                <p class="small text-muted mb-3">
+                  Almacena documentos de sustento en Google Drive vinculados al requerimiento (máx. 10 MB por archivo).
+                </p>
+
+                <form id="formSubirArchivo">
+                  <div class="mb-2">
+                    <label for="fileReqSelect" class="form-label small fw-semibold">Requerimiento Asociado <span class="text-danger">*</span></label>
+                    <select id="fileReqSelect" class="form-select form-select-sm" required></select>
+                  </div>
+
+                  <div class="mb-2">
+                    <label for="fileObsOptionalSelect" class="form-label small fw-semibold">Observación Vinculada (Opcional)</label>
+                    <select id="fileObsOptionalSelect" class="form-select form-select-sm">
+                      <option value="">Ninguna (Documento general del requerimiento)</option>
+                    </select>
+                  </div>
+
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Archivo(s) a Adjuntar <span class="text-danger">*</span></label>
+                    <div id="fileDropzone" class="file-dropzone">
+                      <i class="bi bi-file-earmark-arrow-up fs-2 text-primary d-block mb-1"></i>
+                      <div class="small fw-semibold text-dark">Haga clic o arrastre sus archivos aquí</div>
+                      <div class="text-muted" style="font-size: 0.73rem;">Compatibles con vista previa: PDF, PNG, JPG, TXT, CSV, DOCX, XLSX</div>
+                      <input type="file" id="fileUploadInput" class="d-none" multiple accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.doc,.docx,.xls,.xlsx" />
+                    </div>
+                    <div id="selectedFilesPreview" class="mt-2 d-flex flex-column gap-1"></div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="fileReferenciaInput" class="form-label small fw-semibold">Referencia / Descripción del Archivo</label>
+                    <input type="text" id="fileReferenciaInput" class="form-control form-control-sm" placeholder="Ej. Especificación funcional v1.0 o captura de evidencia..." />
+                  </div>
+
+                  <button type="submit" id="btnSubirArchivo" class="btn btn-inei btn-sm w-100 fw-semibold py-2">
+                    <i class="bi bi-upload me-1"></i>Guardar Archivo(s)
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-7">
+              <div class="card-panel p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                  <h3 class="h6 fw-bold mb-0" style="color: var(--inei-navy-dark);">
+                    <i class="bi bi-folder-check me-1 text-primary"></i>Archivos Asociados (Vista Previa y Descarga)
+                  </h3>
+                  <select id="filterFilesByReq" class="form-select form-select-sm w-auto">
+                    <option value="">Todos los requerimientos</option>
+                  </select>
+                </div>
+
+                <div id="archivosListContainer" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             MÓDULO 4: FLUJO DE VALIDACIÓN (VISTO BUENO -> DERIVACIÓN -> CONFORMIDAD)
+             ==================================================================== -->
+        <div class="tab-pane fade" id="pane-validacion" role="tabpanel">
+          <div class="card-panel p-3 p-md-4 mb-4">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-lg-5">
+                <label for="valReqSelector" class="form-label small fw-bold text-uppercase text-muted mb-1">
+                  <i class="bi bi-shield-check me-1 text-success"></i>Requerimiento en Validación
+                </label>
+                <select id="valReqSelector" class="form-select fw-semibold"></select>
+              </div>
+              <div class="col-12 col-lg-7" id="valReqHeaderSummary"></div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4" id="validationChainContainer"></div>
+
+          <div class="card-panel p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <h3 class="h6 fw-bold mb-0" style="color: var(--inei-navy-dark);">
+                <i class="bi bi-journal-check me-1 text-primary"></i>Historial de Decisiones de Validación
+              </h3>
+              <span class="badge bg-light text-dark border font-mono small" id="valHistoryCount">0 evento(s)</span>
+            </div>
+            <div id="valHistoryContainer"></div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ========================================================================
+         MODAL: CONFIGURAR CONEXIÓN CON GOOGLE APPS SCRIPT (API URL)
+         ======================================================================== -->
+    <div class="modal fade" id="modalConfigApi" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+          <div class="modal-header modal-header-inei">
+            <h5 class="modal-title fw-bold h6 mb-0">
+              <i class="bi bi-cloud-check-fill me-2"></i>Conexión Google Apps Script + Drive
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <form id="formConfigApi">
+            <div class="modal-body p-4 small">
+              <p class="text-muted mb-3">
+                Pega aquí la URL de implementación (<strong>Aplicación web</strong>) generada en Google Apps Script para conectar este frontend con tu Google Sheets y Google Drive.
+              </p>
+              <div class="mb-3">
+                <label for="inputGasApiUrl" class="form-label fw-semibold">URL de Google Apps Script (Web App)</label>
+                <input type="url" id="inputGasApiUrl" class="form-control form-control-sm font-mono" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+                <div class="form-text">Déjalo vacío para operar en Modo Local sin servidor externo.</div>
+              </div>
+              <div id="apiTestFeedback" class="alert d-none py-2 px-3 small mb-0"></div>
+            </div>
+            <div class="modal-footer bg-light justify-content-between">
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="testGasConnection()">
+                <i class="bi bi-wifi me-1"></i>Probar Conexión
+              </button>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="submit" class="btn btn-sm btn-inei px-3">Guardar URL</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL: REGISTRAR RECHAZO DE VISTO BUENO O CONFORMIDAD
+         ======================================================================== -->
+    <div class="modal fade" id="modalRechazoValidacion" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title fw-bold h6 mb-0" id="modalRechazoTitle">
+              <i class="bi bi-x-octagon-fill me-2"></i>Rechazar Validación
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <form id="formRechazoValidacion" novalidate>
+            <div class="modal-body p-4">
+              <input type="hidden" id="rechazoTipoInput" />
+              <input type="hidden" id="rechazoCodigoReqInput" />
+              <input type="hidden" id="rechazoEventoPrevioInput" />
+
+              <div id="rechazoErrorBox" class="alert alert-danger d-none small py-2"></div>
+
+              <div class="bg-light border rounded-3 p-3 mb-3 small" id="rechazoResumenBox"></div>
+
+              <div class="mb-0">
+                <label for="rechazoMotivoInput" class="form-label small fw-semibold">
+                  Motivo del Rechazo <span class="text-danger">*</span>
+                </label>
+                <textarea id="rechazoMotivoInput" class="form-control form-control-sm" rows="3" placeholder="Detalle las razones por las cuales se rechaza el visto bueno o la conformidad..." required></textarea>
+              </div>
+            </div>
+
+            <div class="modal-footer bg-light">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-sm btn-danger px-3 fw-semibold">
+                <i class="bi bi-x-circle me-1"></i>Confirmar Rechazo
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL: REGISTRAR NUEVO REQUERIMIENTO
+         ======================================================================== -->
+    <div class="modal fade" id="modalNuevoReq" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+          <div class="modal-header modal-header-inei">
+            <h5 class="modal-title fw-bold h6 mb-0">
+              <i class="bi bi-file-earmark-plus me-2"></i>Registrar Nuevo Requerimiento
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <form id="formNuevoReq" novalidate>
+            <div class="modal-body p-4">
+              <div id="nuevoReqErrorBox" class="alert alert-danger d-none small"></div>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-4">
+                  <label for="modalReqCodigo" class="form-label small fw-semibold">Código Único</label>
+                  <input type="text" id="modalReqCodigo" class="form-control font-mono fw-bold bg-light" readonly />
+                </div>
+
+                <div class="col-12 col-md-8">
+                  <label for="modalReqArea" class="form-label small fw-semibold">Área de Origen <span class="text-danger">*</span></label>
+                  <select id="modalReqArea" class="form-select" required>
+                    <option value="">Seleccione área solicitante...</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label for="modalReqDescripcion" class="form-label small fw-semibold">Descripción de la Solicitud <span class="text-danger">*</span></label>
+                  <textarea id="modalReqDescripcion" class="form-control" rows="3" placeholder="Detalle la necesidad operativa requerida para el aplicativo del proyecto..." required></textarea>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold">Registrado Por</label>
+                  <input type="text" id="modalReqAutor" class="form-control bg-light" readonly />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold">Estado Inicial</label>
+                  <input type="text" class="form-control bg-light" value="Registrado" readonly />
+                </div>
+
+                <div class="col-12">
+                  <label for="modalReqFiles" class="form-label small fw-semibold">
+                    <i class="bi bi-paperclip me-1 text-primary"></i>Archivo Adjunto Inicial (Opcional · Máx. 10 MB)
+                  </label>
+                  <input type="file" id="modalReqFiles" class="form-control form-control-sm" multiple accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.doc,.docx,.xls,.xlsx" />
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer bg-light">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-sm btn-inei px-4">
+                <i class="bi bi-save me-1"></i>Confirmar Registro
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL: PREVISUALIZACIÓN DE ARCHIVO COMPATIBLE
+         ======================================================================== -->
+    <div class="modal fade" id="modalPreviewArchivo" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+          <div class="modal-header modal-header-inei">
+            <h5 class="modal-title fw-bold h6 mb-0" id="previewModalTitle">
+              <i class="bi bi-eye me-2"></i>Vista Previa de Archivo
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body p-3 p-md-4 bg-light" id="previewModalBody"></div>
+          <div class="modal-footer bg-white justify-content-between">
+            <span class="small text-muted" id="previewModalMeta"></span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+              <button type="button" class="btn btn-sm btn-inei" id="previewModalDownloadBtn">
+                <i class="bi bi-download me-1"></i>Descargar Archivo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL: PERMISOS Y FUNCIONALIDADES POR ROL
+         ======================================================================== -->
+    <div class="modal fade" id="modalMatrizPermisos" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+          <div class="modal-header modal-header-inei">
+            <h5 class="modal-title fw-bold h6 mb-0">
+              <i class="bi bi-shield-check me-2"></i>Permisos y Funcionalidades por Rol
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body p-3 p-md-4">
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered align-middle mb-2 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Funcionalidad del Sistema</th>
+                    <th class="text-center">AU<br><span class="fw-normal text-muted" style="font-size:0.7rem;">Área Usuaria</span></th>
+                    <th class="text-center">EC<br><span class="fw-normal text-muted" style="font-size:0.7rem;">Especialista Calidad</span></th>
+                    <th class="text-center">RP<br><span class="fw-normal text-muted" style="font-size:0.7rem;">Resp. Proyecto</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Registrar requerimiento</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td></tr>
+                  <tr><td>Consultar y filtrar requerimientos por código y estado</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td></tr>
+                  <tr><td>Actualizar estado del requerimiento</td><td class="text-center text-muted">—</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td></tr>
+                  <tr><td>Registrar observaciones del requerimiento</td><td class="text-center text-muted">—</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td></tr>
+                  <tr><td>Subsanar observaciones</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td></tr>
+                  <tr><td>Previsualizar y descargar archivos</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td></tr>
+                  <tr><td>Descargar reportes</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-success fw-bold">Sí</td></tr>
+                  <tr class="table-success"><td>Dar o rechazar visto bueno al requerimiento implementado</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td><td class="text-center text-muted">—</td></tr>
+                  <tr class="table-primary"><td>Derivar visto bueno del requerimiento</td><td class="text-center text-muted">—</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td></tr>
+                  <tr class="table-warning"><td>Dar o rechazar conformidad al requerimiento</td><td class="text-center text-muted">—</td><td class="text-center text-muted">—</td><td class="text-center text-success fw-bold">Sí</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="small text-muted">
+              <strong>Nota operativa:</strong> OTIN desarrolla y corrige funcionalidades de manera externa; no cuenta con usuario, acceso ni integración directa con este sistema.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL: RESTAURAR DATOS DE EJEMPLO
+         ======================================================================== -->
+    <div class="modal fade" id="modalResetDemo" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+          <div class="modal-header modal-header-inei">
+            <h5 class="modal-title fw-bold h6 mb-0">
+              <i class="bi bi-arrow-counterclockwise me-2"></i>Restaurar Datos Iniciales
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body p-4 small">
+            ¿Desea restablecer los requerimientos, cambios de estado, observaciones, subsanaciones, archivos y validaciones al estado inicial de demostración?
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-sm btn-warning fw-semibold" onclick="resetDemoData()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar Datos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="appToast" class="toast align-items-center border-0 shadow-lg text-white bg-primary" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body small fw-medium" id="appToastBody"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DE CONEXIÓN A GOOGLE APPS SCRIPT (BACKEND + SHEETS + DRIVE)
+       ========================================================================== */
+    // Pega aquí la URL de tu Web App de Google Apps Script cuando la publiques:
+    const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbwxjgxz0cpE6Ws-SaytnBUfS5qQ_Z2s3tFa9vOvLUxYyOpVDbmChdWPKLtkO0V8CaUd/exec";
+    const GAS_URL_STORAGE_KEY = "sgr_inei_gas_api_url_v1";
+
+    function getGasApiUrl() {
+      const saved = (localStorage.getItem(GAS_URL_STORAGE_KEY) || "").trim();
+      if (saved) return saved;
+      if (DEFAULT_GAS_API_URL && !DEFAULT_GAS_API_URL.includes("PEGA_AQUI")) {
+        return DEFAULT_GAS_API_URL;
+      }
+      return "";
+    }
+
+    function isCloudModeActive() {
+      const url = getGasApiUrl();
+      return url.startsWith("https://script.google.com/macros/s/");
+    }
+
+    function showCloudLoader(show, title = "Conectando con Google Cloud...", sub = "Sincronizando datos en Sheets y Drive") {
+      const overlay = document.getElementById("cloudLoaderOverlay");
+      if (!overlay) return;
+      document.getElementById("cloudLoaderTitle").textContent = title;
+      document.getElementById("cloudLoaderSub").textContent = sub;
+      overlay.classList.toggle("d-none", !show);
+    }
+
+    async function callGasPost(payload, loaderTitle = "Guardando en Google Cloud...") {
+      const url = getGasApiUrl();
+      showCloudLoader(true, loaderTitle, "Procesando en Google Apps Script, Sheets y Drive");
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          redirect: "follow",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        return json;
+      } finally {
+        showCloudLoader(false);
+      }
+    }
+
+    async function syncFromGoogleCloud(showToastMsg = false) {
+      if (!isCloudModeActive()) return;
+      const url = getGasApiUrl();
+      showCloudLoader(true, "Sincronizando base de datos...", "Obteniendo registros desde Google Sheets");
+      try {
+        const res = await fetch(`${url}?action=getAll`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const json = await res.json();
+        if (json.ok && json.data) {
+          applyServerState(json.data);
+          renderAll();
+          if (showToastMsg) notify("Datos sincronizados con Google Sheets y Drive.", "success");
+        } else {
+          notify(json.error || "No se pudo sincronizar con Google Sheets.", "danger");
+        }
+      } catch (err) {
+        notify("Error de red al conectar con Google Apps Script: " + err.message, "danger");
+      } finally {
+        showCloudLoader(false);
+      }
+    }
+
+    function applyServerState(serverData) {
+      if (!serverData) return;
+      if (Array.isArray(serverData.areas) && serverData.areas.length > 0) {
+        CATALOGO_AREAS = serverData.areas;
+      }
+      if (Array.isArray(serverData.estados) && serverData.estados.length > 0) {
+        CATALOGO_ESTADOS = serverData.estados;
+      }
+      state = {
+        requerimientos: serverData.requerimientos || [],
+        cambios_estado: serverData.cambios_estado || [],
+        observaciones: serverData.observaciones || [],
+        subsanaciones: serverData.subsanaciones || [],
+        archivos: serverData.archivos || [],
+        eventos_validacion: serverData.eventos_validacion || []
+      };
+      initCatalogsAndSelectors();
+      saveState();
+    }
+
+    function updateCloudStatusIndicators() {
+      const active = isCloudModeActive();
+      const loginBadge = document.getElementById("loginApiStatusBadge");
+      const navBtn = document.getElementById("navbarCloudBtn");
+      const navText = document.getElementById("navbarCloudText");
+      const syncBtn = document.getElementById("btnSyncNow");
+      const inputUrl = document.getElementById("inputGasApiUrl");
+
+      if (inputUrl) inputUrl.value = getGasApiUrl();
+
+      if (active) {
+        if (loginBadge) {
+          loginBadge.className = "badge bg-success text-white font-mono";
+          loginBadge.textContent = "Conectado a Google Drive/Sheets";
+        }
+        if (navBtn) navBtn.className = "btn btn-sm btn-success d-flex align-items-center gap-1";
+        if (navText) navText.textContent = "Google Cloud Activo";
+        if (syncBtn) syncBtn.classList.remove("d-none");
+      } else {
+        if (loginBadge) {
+          loginBadge.className = "badge bg-warning text-dark font-mono";
+          loginBadge.textContent = "Modo Local";
+        }
+        if (navBtn) navBtn.className = "btn btn-sm btn-outline-light d-flex align-items-center gap-1";
+        if (navText) navText.textContent = "Modo Local";
+        if (syncBtn) syncBtn.classList.add("d-none");
+      }
+    }
+
+    document.getElementById("formConfigApi").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const rawUrl = (document.getElementById("inputGasApiUrl").value || "").trim();
+      if (rawUrl) {
+        localStorage.setItem(GAS_URL_STORAGE_KEY, rawUrl);
+      } else {
+        localStorage.removeItem(GAS_URL_STORAGE_KEY);
+      }
+      updateCloudStatusIndicators();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalConfigApi")).hide();
+      if (isCloudModeActive()) {
+        await syncFromGoogleCloud(true);
+      } else {
+        notify("Configurado en Modo Local.", "primary");
+      }
+    });
+
+    async function testGasConnection() {
+      const rawUrl = (document.getElementById("inputGasApiUrl").value || "").trim();
+      const fb = document.getElementById("apiTestFeedback");
+      if (!rawUrl || !rawUrl.startsWith("https://script.google.com/macros/s/")) {
+        fb.className = "alert alert-warning py-2 px-3 small mb-0";
+        fb.textContent = "Ingrese una URL válida que empiece con https://script.google.com/macros/s/";
+        fb.classList.remove("d-none");
+        return;
+      }
+      fb.className = "alert alert-info py-2 px-3 small mb-0";
+      fb.textContent = "Probando conexión con Google Apps Script...";
+      fb.classList.remove("d-none");
+      try {
+        const res = await fetch(`${rawUrl}?action=ping`, { method: "GET", redirect: "follow" });
+        const json = await res.json();
+        if (json.ok) {
+          fb.className = "alert alert-success py-2 px-3 small mb-0";
+          fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Conexión exitosa con Google Apps Script (${esc(json.timestamp)}).`;
+        } else {
+          fb.className = "alert alert-danger py-2 px-3 small mb-0";
+          fb.textContent = json.error || "La respuesta no fue válida.";
+        }
+      } catch (err) {
+        fb.className = "alert alert-danger py-2 px-3 small mb-0";
+        fb.textContent = "No se pudo conectar: " + err.message;
+      }
+    }
+
+    /* ==========================================================================
+       CONTROLADOR DE MODALES, PESTAÑAS Y TOASTS (AUTOCONTENIDO)
+       ========================================================================== */
+    (function () {
+      const modals = new WeakMap();
+      const tabs = new WeakMap();
+
+      class SimpleModal {
+        constructor(el) {
+          this.el = typeof el === "string" ? document.querySelector(el) : el;
+          if (this.el) modals.set(this.el, this);
+        }
+        static getOrCreateInstance(el) {
+          const target = typeof el === "string" ? document.querySelector(el) : el;
+          return modals.get(target) || new SimpleModal(target);
+        }
+        show() {
+          if (!this.el) return;
+          document.querySelectorAll(".modal.show").forEach((m) => {
+            if (m !== this.el) SimpleModal.getOrCreateInstance(m).hide();
+          });
+          this.el.style.display = "block";
+          this.el.classList.add("show");
+          this.el.removeAttribute("aria-hidden");
+          document.body.classList.add("modal-open");
+          if (!document.querySelector(".modal-backdrop")) {
+            const bd = document.createElement("div");
+            bd.className = "modal-backdrop fade show";
+            bd.addEventListener("click", () => this.hide());
+            document.body.appendChild(bd);
+          }
+        }
+        hide() {
+          if (!this.el) return;
+          this.el.classList.remove("show");
+          this.el.style.display = "none";
+          this.el.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("modal-open");
+          document.querySelectorAll(".modal-backdrop").forEach((b) => b.remove());
+        }
+      }
+
+      class SimpleTab {
+        constructor(el) {
+          this.el = typeof el === "string" ? document.querySelector(el) : el;
+          if (this.el) tabs.set(this.el, this);
+        }
+        static getOrCreateInstance(el) {
+          const target = typeof el === "string" ? document.querySelector(el) : el;
+          return tabs.get(target) || new SimpleTab(target);
+        }
+        show() {
+          if (!this.el) return;
+          const nav = this.el.closest(".nav");
+          if (nav) nav.querySelectorAll(".nav-link").forEach((l) => l.classList.remove("active"));
+          this.el.classList.add("active");
+          const selector = this.el.getAttribute("data-bs-target");
+          const pane = selector ? document.querySelector(selector) : null;
+          if (pane && pane.parentElement) {
+            pane.parentElement.querySelectorAll(":scope > .tab-pane").forEach((p) => p.classList.remove("show", "active"));
+            pane.classList.add("show", "active");
+          }
+        }
+      }
+
+      class SimpleToast {
+        constructor(el) {
+          this.el = typeof el === "string" ? document.querySelector(el) : el;
+        }
+        show() {
+          if (!this.el) return;
+          this.el.style.display = "block";
+          this.el.classList.add("show");
+          clearTimeout(this.el._hideTimer);
+          this.el._hideTimer = setTimeout(() => {
+            this.el.classList.remove("show");
+            this.el.style.display = "none";
+          }, 3500);
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const mTrig = e.target.closest('[data-bs-toggle="modal"]');
+        if (mTrig) {
+          e.preventDefault();
+          SimpleModal.getOrCreateInstance(mTrig.getAttribute("data-bs-target")).show();
+          return;
+        }
+        const mClose = e.target.closest('[data-bs-dismiss="modal"]');
+        if (mClose) {
+          SimpleModal.getOrCreateInstance(mClose.closest(".modal")).hide();
+          return;
+        }
+        const tClose = e.target.closest('[data-bs-dismiss="toast"]');
+        if (tClose) {
+          const toastEl = tClose.closest(".toast");
+          if (toastEl) {
+            toastEl.classList.remove("show");
+            toastEl.style.display = "none";
+          }
+          return;
+        }
+        const tTrig = e.target.closest('[data-bs-toggle="pill"], [data-bs-toggle="tab"]');
+        if (tTrig) {
+          e.preventDefault();
+          SimpleTab.getOrCreateInstance(tTrig).show();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal.show").forEach((m) => SimpleModal.getOrCreateInstance(m).hide());
+        }
+      });
+
+      window.bootstrap = { Modal: SimpleModal, Tab: SimpleTab, Toast: SimpleToast };
+    })();
+
+    /* ==========================================================================
+       MODELO DE DATOS Y ROLES OPERATIVOS (AU, EC, RP)
+       ========================================================================== */
+    const STORAGE_KEY = "sgr_inei_operativo_v5";
+    const AUTH_SESSION_KEY = "sgr_inei_auth_operativo_v5";
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+    const uploadedFileBlobs = new Map();
+    let pendingUploadFiles = [];
+
+    const USUARIOS_SISTEMA = [
+      {
+        id_usuario: "USR-AU-01",
+        email: "areausuaria@inei.gob.pe",
+        password: "inei2026",
+        nombre: "Coord. Dirección Nacional de Evaluación",
+        perfil: "AU",
+        perfilNombre: "Área Usuaria (AU)",
+        descripcionRol: "Habilitado para registrar requerimientos, consultar información, subsanar observaciones, gestionar archivos y dar o rechazar Visto Bueno."
+      },
+      {
+        id_usuario: "USR-EC-01",
+        email: "eorihuela@inei.gob.pe",
+        password: "inei2026",
+        nombre: "Eder Paulo Orihuela Espejo",
+        perfil: "EC",
+        perfilNombre: "Especialista de Control de Calidad (EC)",
+        descripcionRol: "Habilitado para registrar requerimientos, actualizar estados, registrar y subsanar observaciones, gestionar archivos y derivar el Visto Bueno."
+      },
+      {
+        id_usuario: "USR-RP-01",
+        email: "lhiguchi@inei.gob.pe",
+        password: "inei2026",
+        nombre: "Ing. Luis Alberto Higuchi Maruyama",
+        perfil: "RP",
+        perfilNombre: "Responsable del Proyecto (RP)",
+        descripcionRol: "Habilitado para consultar requerimientos, previsualizar/descargar archivos y reportes, y otorgar o rechazar la Conformidad final."
+      }
+    ];
+
+    let CATALOGO_AREAS = [
+      "Dirección Nacional de Evaluación Docente",
+      "Coordinación de Operaciones de Campo",
+      "Logística y Distribución Nacional",
+      "Monitoreo de Sedes y Locales",
+      "Sistemas y Monitoreo Informático"
+    ];
+
+    let CATALOGO_ESTADOS = [
+      "Registrado",
+      "En análisis y precisión",
+      "Coordinado con OTIN",
+      "En revisión funcional",
+      "Con observaciones",
+      "Implementado para visto bueno",
+      "Con conformidad"
+    ];
+
+    function getSeedData() {
+      return {
+        requerimientos: [
+          {
+            id_requerimiento: 1,
+            codigo: "REQ-2026-001",
+            area: "Dirección Nacional de Evaluación Docente",
+            registro_por: "Coord. Dirección Nacional de Evaluación",
+            perfil_registro: "AU",
+            estado_actual: "Implementado para visto bueno",
+            descripcion: "Módulo web de consulta y exportación del padrón nominal de docentes inscritos por región, UGEL y local de evaluación.",
+            fecha_registro: "2026-09-02 09:15"
+          },
+          {
+            id_requerimiento: 2,
+            codigo: "REQ-2026-002",
+            area: "Coordinación de Operaciones de Campo",
+            registro_por: "Eder Paulo Orihuela Espejo",
+            perfil_registro: "EC",
+            estado_actual: "Con observaciones",
+            descripcion: "Registro de asistencia con lectura QR de aplicadores en locales de evaluación con soporte de sincronización diferida.",
+            fecha_registro: "2026-09-05 11:30"
+          },
+          {
+            id_requerimiento: 3,
+            codigo: "REQ-2026-003",
+            area: "Monitoreo de Sedes y Locales",
+            registro_por: "Eder Paulo Orihuela Espejo",
+            perfil_registro: "EC",
+            estado_actual: "Implementado para visto bueno",
+            descripcion: "Tablero de monitoreo de incidencias operativas reportadas durante la jornada nacional de evaluación docente.",
+            fecha_registro: "2026-09-14 10:05"
+          }
+        ],
+        cambios_estado: [
+          {
+            id_cambio: "CAM-001",
+            codigo_req: "REQ-2026-001",
+            estado_previo: "Registrado",
+            estado_nuevo: "Coordinado con OTIN",
+            autor: "Eder Paulo Orihuela Espejo (EC)",
+            fecha: "2026-09-03 10:20"
+          },
+          {
+            id_cambio: "CAM-002",
+            codigo_req: "REQ-2026-001",
+            estado_previo: "Coordinado con OTIN",
+            estado_nuevo: "Implementado para visto bueno",
+            autor: "Eder Paulo Orihuela Espejo (EC)",
+            fecha: "2026-09-08 16:40"
+          },
+          {
+            id_cambio: "CAM-003",
+            codigo_req: "REQ-2026-002",
+            estado_previo: "Registrado",
+            estado_nuevo: "Con observaciones",
+            autor: "Eder Paulo Orihuela Espejo (EC)",
+            fecha: "2026-09-12 14:10"
+          },
+          {
+            id_cambio: "CAM-004",
+            codigo_req: "REQ-2026-003",
+            estado_previo: "Registrado",
+            estado_nuevo: "Implementado para visto bueno",
+            autor: "Eder Paulo Orihuela Espejo (EC)",
+            fecha: "2026-09-17 11:15"
+          }
+        ],
+        observaciones: [
+          {
+            id_observacion: "OBS-001",
+            codigo_req: "REQ-2026-002",
+            autor: "Eder Paulo Orihuela Espejo (EC)",
+            descripcion: "Al recuperar conexión móvil tras modo sin cobertura, el sistema duplica el marcaje de asistencia del aplicador.",
+            fecha: "2026-09-12 14:12"
+          }
+        ],
+        subsanaciones: [],
+        archivos: [
+          {
+            id_archivo: "ARC-001",
+            codigo_req: "REQ-2026-001",
+            id_observacion: "",
+            nombre: "Especificacion_Padron_Docente_2026.pdf",
+            tipo_mime: "application/pdf",
+            tamano: "380.4 KB",
+            referencia: "Especificación funcional remitida por la Dirección Nacional de Evaluación Docente.",
+            url_preview: "",
+            url_download: "",
+            autor: "Coord. Dirección Nacional de Evaluación (AU)",
+            fecha: "2026-09-02 09:20"
+          }
+        ],
+        eventos_validacion: [
+          {
+            id_evento: "VAL-001",
+            codigo_req: "REQ-2026-003",
+            id_evento_previo: null,
+            tipo: "Visto bueno",
+            autor: "Coord. Dirección Nacional de Evaluación (AU)",
+            fecha: "2026-09-17 15:00"
+          },
+          {
+            id_evento: "VAL-002",
+            codigo_req: "REQ-2026-003",
+            id_evento_previo: "VAL-001",
+            tipo: "Derivación del visto bueno",
+            autor: "Eder Paulo Orihuela Espejo (EC)",
+            fecha: "2026-09-17 16:20"
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.requerimientos)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      return getSeedData();
+    }
+
+    let state = loadState();
+    let selectedReqCode = state.requerimientos[0] ? state.requerimientos[0].codigo : "";
+    let currentUser = loadAuthSession();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    function loadAuthSession() {
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.email) return parsed;
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      return null;
+    }
+
+    function saveAuthSession(user) {
+      try {
+        if (user) sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
+        else sessionStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    /* ==========================================================================
+       CONTROL DE PERMISOS POR ROL (AU, EC, RP)
+       ========================================================================== */
+    function isAU() { return currentUser && currentUser.perfil === "AU"; }
+    function isEC() { return currentUser && currentUser.perfil === "EC"; }
+    function isRP() { return currentUser && currentUser.perfil === "RP"; }
+
+    function canRegistrarReq() { return isAU() || isEC(); }
+    function canActualizarEstado() { return isEC(); }
+    function canRegistrarObs() { return isEC(); }
+    function canSubsanarObs() { return isAU() || isEC(); }
+    function canSubirArchivos() { return isAU() || isEC(); }
+    function canDarVistoBueno() { return isAU(); }
+    function canDerivarVistoBueno() { return isEC(); }
+    function canDarConformidad() { return isRP(); }
+
+    async function loginWithCredentials(email, password) {
+      const normalized = (email || "").trim().toLowerCase();
+      const errBox = document.getElementById("loginErrorAlert");
+
+      if (isCloudModeActive()) {
+        try {
+          const res = await callGasPost(
+            { action: "login", email: normalized, password },
+            "Validando credenciales..."
+          );
+          if (!res.ok) {
+            errBox.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i>${esc(res.error || "Credenciales incorrectas.")}`;
+            errBox.classList.remove("d-none");
+            return false;
+          }
+          errBox.classList.add("d-none");
+          currentUser = res.user;
+          saveAuthSession(res.user);
+          if (res.data) applyServerState(res.data);
+          showAppScreen();
+          renderAll();
+          notify(`Conectado a Google Cloud como ${res.user.nombre} [${res.user.perfil}].`, "success");
+          return true;
+        } catch (err) {
+          errBox.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i>Error de conexión con Google Apps Script: ${esc(err.message)}`;
+          errBox.classList.remove("d-none");
+          return false;
+        }
+      }
+
+      // Modo Local
+      const found = USUARIOS_SISTEMA.find(
+        (u) => u.email.toLowerCase() === normalized && u.password === password
+      );
+
+      if (!found) {
+        errBox.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i>Credenciales incorrectas. Verifique su correo institucional y contraseña.`;
+        errBox.classList.remove("d-none");
+        return false;
+      }
+
+      errBox.classList.add("d-none");
+      currentUser = found;
+      saveAuthSession(found);
+      showAppScreen();
+      renderAll();
+      notify(`Sesión iniciada como ${found.nombre} [${found.perfil}].`, "success");
+      return true;
+    }
+
+    function quickLogin(email) {
+      const found = USUARIOS_SISTEMA.find((u) => u.email === email);
+      if (!found) return;
+      document.getElementById("loginEmailInput").value = found.email;
+      document.getElementById("loginPassInput").value = found.password;
+      loginWithCredentials(found.email, found.password);
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      saveAuthSession(null);
+      document.getElementById("appWrapper").classList.add("d-none");
+      document.getElementById("loginScreen").classList.remove("d-none");
+    }
+
+    function showAppScreen() {
+      if (!currentUser) return;
+      document.getElementById("loginScreen").classList.add("d-none");
+      document.getElementById("appWrapper").classList.remove("d-none");
+
+      const switcher = document.getElementById("quickProfileSwitcher");
+      if (switcher) switcher.value = currentUser.email;
+
+      applyRolePermissions();
+    }
+
+    function applyRolePermissions() {
+      if (!currentUser) return;
+
+      document.getElementById("roleContextText").innerHTML =
+        `<i class="bi bi-person-check-fill me-1 text-primary"></i><strong>${esc(currentUser.perfilNombre)}:</strong> ${esc(currentUser.descripcionRol)}`;
+
+      const btnNew = document.getElementById("btnNuevoRequerimiento");
+      btnNew.disabled = !canRegistrarReq();
+
+      document.getElementById("segNuevoEstadoSelect").disabled = !canActualizarEstado();
+      document.getElementById("btnGuardarEstado").disabled = !canActualizarEstado();
+
+      document.getElementById("obsDescripcionInput").disabled = !canRegistrarObs();
+      document.getElementById("btnGuardarObs").disabled = !canRegistrarObs();
+
+      document.getElementById("btnSubirArchivo").disabled = !canSubirArchivos();
+    }
+
+    async function resetDemoData() {
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResetDemo")).hide();
+      if (isCloudModeActive()) {
+        const res = await callGasPost({ action: "resetDemo", userId: currentUser.id_usuario }, "Restaurando datos en Sheets...");
+        if (res.ok && res.data) {
+          applyServerState(res.data);
+          selectedReqCode = state.requerimientos[0] ? state.requerimientos[0].codigo : "";
+          renderAll();
+          notify("Datos iniciales restaurados en Google Sheets.", "success");
+        }
+        return;
+      }
+      state = getSeedData();
+      uploadedFileBlobs.clear();
+      saveState();
+      selectedReqCode = state.requerimientos[0].codigo;
+      renderAll();
+      notify("Datos iniciales restaurados correctamente.", "success");
+    }
+
+    /* ==========================================================================
+       UTILIDADES Y CONVERSIÓN BASE64 PARA GOOGLE DRIVE
+       ========================================================================== */
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function nowStr() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function nextCode(prefix, list, field) {
+      let max = 0;
+      list.forEach((item) => {
+        const num = parseInt((item[field] || "").split("-").pop(), 10);
+        if (!isNaN(num) && num > max) max = num;
+      });
+      return `${prefix}${String(max + 1).padStart(3, "0")}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return "0 KB";
+      const k = 1024;
+      const sizes = ["Bytes", "KB", "MB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+    }
+
+    function fileToBase64Payload(file) {
+      return new Promise((resolve, reject) => {
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+          reject(new Error(`El archivo "${file.name}" supera el límite de 10 MB.`));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+          resolve({
+            nombre: file.name,
+            tipo_mime: file.type || "application/octet-stream",
+            tamano: formatBytes(file.size),
+            base64
+          });
+        };
+        reader.onerror = () => reject(new Error(`No se pudo leer el archivo "${file.name}".`));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function statusBadge(estado) {
+      const styles = {
+        "Registrado": "bg-secondary-subtle text-secondary border border-secondary-subtle",
+        "En análisis y precisión": "bg-info-subtle text-info-emphasis border border-info-subtle",
+        "Coordinado con OTIN": "bg-primary-subtle text-primary border border-primary-subtle",
+        "En revisión funcional": "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+        "Con observaciones": "bg-danger-subtle text-danger border border-danger-subtle",
+        "Implementado para visto bueno": "bg-info-subtle text-primary border border-primary-subtle",
+        "Con conformidad": "bg-success-subtle text-success border border-success-subtle"
+      };
+      return `<span class="badge badge-pill-status ${styles[estado] || "bg-light text-dark border"}">${esc(estado)}</span>`;
+    }
+
+    function notify(msg, type = "primary") {
+      const toastEl = document.getElementById("appToast");
+      const bodyEl = document.getElementById("appToastBody");
+      toastEl.className = `toast align-items-center border-0 shadow-lg text-white bg-${type}`;
+      bodyEl.innerHTML = `<i class="bi bi-info-circle me-2"></i>${esc(msg)}`;
+      new bootstrap.Toast(toastEl).show();
+    }
+
+    function getValidationStateForReq(codigoReq) {
+      const evs = state.eventos_validacion.filter((e) => e.codigo_req === codigoReq);
+
+      let lastRejectionIndex = -1;
+      for (let i = evs.length - 1; i >= 0; i--) {
+        if (evs[i].tipo === "Visto bueno rechazado" || evs[i].tipo === "Conformidad rechazada") {
+          lastRejectionIndex = i;
+          break;
+        }
+      }
+
+      const lastRejection = lastRejectionIndex >= 0 ? evs[lastRejectionIndex] : null;
+      const currentCycleEvents = lastRejectionIndex >= 0 ? evs.slice(lastRejectionIndex + 1) : evs;
+
+      const vb = currentCycleEvents.find((e) => e.tipo === "Visto bueno") || null;
+      const derivacion = vb
+        ? currentCycleEvents.find(
+            (e) => e.tipo === "Derivación del visto bueno" && e.id_evento_previo === vb.id_evento
+          ) || null
+        : null;
+      const conformidad = derivacion
+        ? currentCycleEvents.find(
+            (e) => e.tipo === "Conformidad" && e.id_evento_previo === derivacion.id_evento
+          ) || null
+        : null;
+
+      const flowRestartedByRejection = Boolean(lastRejection && currentCycleEvents.length === 0);
+
+      return {
+        vb,
+        derivacion,
+        conformidad,
+        lastRejection,
+        flowRestartedByRejection,
+        historial: evs
+      };
+    }
+
+    /* ==========================================================================
+       INICIALIZACIÓN DE CATÁLOGOS Y SELECTORES
+       ========================================================================== */
+    function initCatalogsAndSelectors() {
+      const filterEstado = document.getElementById("filterReqEstado");
+      const segEstadoSel = document.getElementById("segNuevoEstadoSelect");
+      const modalAreaSel = document.getElementById("modalReqArea");
+
+      filterEstado.innerHTML =
+        `<option value="">Todos los estados</option>` +
+        CATALOGO_ESTADOS.map((e) => `<option value="${esc(e)}">${esc(e)}</option>`).join("");
+
+      segEstadoSel.innerHTML = CATALOGO_ESTADOS.map(
+        (e) => `<option value="${esc(e)}">${esc(e)}</option>`
+      ).join("");
+
+      modalAreaSel.innerHTML =
+        `<option value="">Seleccione área solicitante...</option>` +
+        CATALOGO_AREAS.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+    }
+
+    function syncAllReqSelectors() {
+      if (!state.requerimientos.some((r) => r.codigo === selectedReqCode)) {
+        selectedReqCode = state.requerimientos[0] ? state.requerimientos[0].codigo : "";
+      }
+
+      const optionsHtml = state.requerimientos
+        .map((r) => `<option value="${esc(r.codigo)}">${esc(r.codigo)} · ${esc(r.area)}</option>`)
+        .join("");
+
+      const segSel = document.getElementById("segReqSelector");
+      const valSel = document.getElementById("valReqSelector");
+      const fileSel = document.getElementById("fileReqSelect");
+      const filterFileSel = document.getElementById("filterFilesByReq");
+
+      const prevFilterFile = filterFileSel.value;
+
+      segSel.innerHTML = optionsHtml;
+      valSel.innerHTML = optionsHtml;
+      fileSel.innerHTML = optionsHtml;
+      filterFileSel.innerHTML = `<option value="">Todos los requerimientos</option>` + optionsHtml;
+
+      segSel.value = selectedReqCode;
+      valSel.value = selectedReqCode;
+      if (!fileSel.value || !state.requerimientos.some((r) => r.codigo === fileSel.value)) {
+        fileSel.value = selectedReqCode;
+      }
+      filterFileSel.value = prevFilterFile;
+
+      updateObsSelectForFileUpload();
+    }
+
+    function updateObsSelectForFileUpload() {
+      const reqCode = document.getElementById("fileReqSelect").value;
+      const obsSel = document.getElementById("fileObsOptionalSelect");
+      const obsList = state.observaciones.filter((o) => o.codigo_req === reqCode);
+
+      obsSel.innerHTML =
+        `<option value="">Ninguna (Documento general del requerimiento)</option>` +
+        obsList
+          .map(
+            (o) =>
+              `<option value="${esc(o.id_observacion)}">${esc(o.id_observacion)} · ${esc(
+                o.descripcion.slice(0, 60)
+              )}${o.descripcion.length > 60 ? "..." : ""}</option>`
+          )
+          .join("");
+    }
+
+    /* ==========================================================================
+       RENDERIZADO GENERAL Y KPIS
+       ========================================================================== */
+    function renderAll() {
+      if (!currentUser) return;
+      applyRolePermissions();
+      syncAllReqSelectors();
+      renderKpis();
+      renderRequerimientosTable();
+      renderSeguimientoModule();
+      renderArchivosModule();
+      renderValidacionModule();
+    }
+
+    function renderKpis() {
+      const total = state.requerimientos.length;
+      const obsSinSubsanar = state.observaciones.filter(
+        (o) => !state.subsanaciones.some((s) => s.id_observacion === o.id_observacion)
+      ).length;
+      const pendientesConformidad = state.requerimientos.filter((r) => {
+        const v = getValidationStateForReq(r.codigo);
+        return v.derivacion && !v.conformidad;
+      }).length;
+      const conConformidad = state.requerimientos.filter(
+        (r) => getValidationStateForReq(r.codigo).conformidad
+      ).length;
+
+      document.getElementById("badgeTotalReq").textContent = total;
+      document.getElementById("badgeOpenObs").textContent = obsSinSubsanar;
+      document.getElementById("badgeTotalFiles").textContent = state.archivos.length;
+
+      document.getElementById("kpiRow").innerHTML = `
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box kpi-navy">
+            <div class="text-muted small fw-semibold">Total Requerimientos</div>
+            <div class="h3 fw-bold mb-0 mt-1" style="color: var(--inei-navy-dark);">${total}</div>
+            <div class="text-muted" style="font-size: 0.73rem;">Registrados en el proyecto</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box kpi-warning">
+            <div class="text-muted small fw-semibold">Obs. Sin Subsanar</div>
+            <div class="h3 fw-bold text-danger mb-0 mt-1">${obsSinSubsanar}</div>
+            <div class="text-muted" style="font-size: 0.73rem;">Pendientes de atención</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box">
+            <div class="text-muted small fw-semibold">Derivados para Conformidad</div>
+            <div class="h3 fw-bold text-primary mb-0 mt-1">${pendientesConformidad}</div>
+            <div class="text-muted" style="font-size: 0.73rem;">En bandeja del Responsable</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-box kpi-success">
+            <div class="text-muted small fw-semibold">Con Conformidad Final</div>
+            <div class="h3 fw-bold text-success mb-0 mt-1">${conConformidad}</div>
+            <div class="text-muted" style="font-size: 0.73rem;">Validados por RP</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       MÓDULO 1: REGISTRO, CONSULTA Y REPORTE CSV
+       ========================================================================== */
+    function renderRequerimientosTable() {
+      const q = (document.getElementById("filterReqCodigo").value || "").trim().toLowerCase();
+      const est = document.getElementById("filterReqEstado").value;
+
+      const filtered = state.requerimientos.filter((r) => {
+        const matchText =
+          !q ||
+          r.codigo.toLowerCase().includes(q) ||
+          r.descripcion.toLowerCase().includes(q) ||
+          r.area.toLowerCase().includes(q);
+        const matchEstado = !est || r.estado_actual === est;
+        return matchText && matchEstado;
+      });
+
+      const tbody = document.getElementById("reqTableBody");
+      const emptyBox = document.getElementById("emptyReqMessage");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyBox.classList.remove("d-none");
+        return;
+      }
+
+      emptyBox.classList.add("d-none");
+
+      tbody.innerHTML = filtered
+        .map((req) => {
+          const val = getValidationStateForReq(req.codigo);
+          let valBadge = `<span class="badge bg-light text-muted border">Sin visto bueno</span>`;
+          if (val.conformidad) {
+            valBadge = `<span class="badge bg-success"><i class="bi bi-check-all me-1"></i>Conforme (RP)</span>`;
+          } else if (val.derivacion) {
+            valBadge = `<span class="badge bg-primary"><i class="bi bi-send-check me-1"></i>VB Derivado (EC)</span>`;
+          } else if (val.vb) {
+            valBadge = `<span class="badge bg-info text-dark"><i class="bi bi-check2 me-1"></i>Visto Bueno (AU)</span>`;
+          } else if (val.flowRestartedByRejection) {
+            const motivoCorto =
+              val.lastRejection.tipo === "Conformidad rechazada" ? "Conf. rechazada" : "VB rechazado";
+            valBadge = `<span class="badge bg-danger"><i class="bi bi-arrow-counterclockwise me-1"></i>Reiniciado (${motivoCorto})</span>`;
+          }
+
+          const obsCount = state.observaciones.filter((o) => o.codigo_req === req.codigo).length;
+          const filesCount = state.archivos.filter((a) => a.codigo_req === req.codigo).length;
+
+          return `
+            <tr>
+              <td>
+                <span class="code-tag">${esc(req.codigo)}</span>
+                <div class="text-muted font-mono mt-1" style="font-size: 0.7rem;">${esc(req.fecha_registro)}</div>
+              </td>
+              <td class="fw-semibold small" style="max-width: 190px;">${esc(req.area)}</td>
+              <td class="small" style="max-width: 310px;">
+                <div>${esc(req.descripcion)}</div>
+                <div class="d-flex gap-2 mt-1">
+                  ${obsCount > 0 ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size:0.68rem;">${obsCount} obs.</span>` : ""}
+                  ${filesCount > 0 ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.68rem;"><i class="bi bi-paperclip"></i> ${filesCount} arch.</span>` : ""}
+                </div>
+              </td>
+              <td class="small">
+                <div class="fw-medium">${esc(req.registro_por)}</div>
+                <span class="badge bg-light text-secondary border font-mono" style="font-size: 0.68rem;">${esc(req.perfil_registro)}</span>
+              </td>
+              <td>${statusBadge(req.estado_actual)}</td>
+              <td>${valBadge}</td>
+              <td class="text-end text-nowrap">
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-primary" title="Ver seguimiento y observaciones" onclick="goToModuleForReq('tab-seguimiento', '${esc(req.codigo)}')">
+                    <i class="bi bi-arrow-repeat"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" title="Ver archivos y vista previa" onclick="goToModuleForReq('tab-archivos', '${esc(req.codigo)}')">
+                    <i class="bi bi-paperclip"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-success" title="Ir a flujo de validación" onclick="goToModuleForReq('tab-validacion', '${esc(req.codigo)}')">
+                    <i class="bi bi-check2-all"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function goToModuleForReq(tabId, codigoReq) {
+      selectedReqCode = codigoReq;
+      syncAllReqSelectors();
+      renderSeguimientoModule();
+      renderValidacionModule();
+      if (tabId === "tab-archivos") {
+        document.getElementById("filterFilesByReq").value = codigoReq;
+        document.getElementById("fileReqSelect").value = codigoReq;
+        updateObsSelectForFileUpload();
+        renderArchivosModule();
+      }
+      const tabTrigger = document.getElementById(tabId);
+      if (tabTrigger) bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+    }
+
+    function resetReqFilters() {
+      document.getElementById("filterReqCodigo").value = "";
+      document.getElementById("filterReqEstado").value = "";
+      renderRequerimientosTable();
+    }
+
+    function openModalNuevoRequerimiento() {
+      if (!canRegistrarReq()) {
+        notify("Su rol no dispone de permisos para registrar requerimientos.", "warning");
+        return;
+      }
+      document.getElementById("formNuevoReq").reset();
+      document.getElementById("nuevoReqErrorBox").classList.add("d-none");
+      document.getElementById("modalReqCodigo").value = isCloudModeActive()
+        ? "Autogenerado en Sheets"
+        : nextCode("REQ-2026-", state.requerimientos, "codigo");
+      document.getElementById("modalReqAutor").value = `${currentUser.nombre} (${currentUser.perfil})`;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalNuevoReq")).show();
+    }
+
+    document.getElementById("formNuevoReq").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!canRegistrarReq()) return;
+
+      const area = document.getElementById("modalReqArea").value.trim();
+      const descripcion = document.getElementById("modalReqDescripcion").value.trim();
+      const errBox = document.getElementById("nuevoReqErrorBox");
+
+      if (!area || !descripcion) {
+        errBox.textContent = "Debe seleccionar el Área de Origen e ingresar la Descripción de la solicitud.";
+        errBox.classList.remove("d-none");
+        return;
+      }
+      errBox.classList.add("d-none");
+
+      const filesInput = document.getElementById("modalReqFiles");
+      const rawFiles = filesInput && filesInput.files ? Array.from(filesInput.files) : [];
+
+      if (isCloudModeActive()) {
+        try {
+          const encodedFiles = await Promise.all(rawFiles.map((f) => fileToBase64Payload(f)));
+          bootstrap.Modal.getOrCreateInstance(document.getElementById("modalNuevoReq")).hide();
+          const res = await callGasPost(
+            {
+              action: "crearRequerimiento",
+              userId: currentUser.id_usuario,
+              area,
+              descripcion,
+              archivos: encodedFiles
+            },
+            "Registrando requerimiento en Google Sheets y Drive..."
+          );
+          if (!res.ok) {
+            notify(res.error || "Error al guardar el requerimiento.", "danger");
+            return;
+          }
+          selectedReqCode = res.codigo;
+          applyServerState(res.data);
+          renderAll();
+          notify(`Requerimiento ${res.codigo} guardado en Google Sheets.`, "success");
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.remove("d-none");
+        }
+        return;
+      }
+
+      // Modo Local
+      const codigo = document.getElementById("modalReqCodigo").value.trim();
+      const fecha = nowStr();
+      const newId = state.requerimientos.reduce((max, r) => Math.max(max, r.id_requerimiento || 0), 0) + 1;
+
+      state.requerimientos.unshift({
+        id_requerimiento: newId,
+        codigo,
+        area,
+        registro_por: currentUser.nombre,
+        perfil_registro: currentUser.perfil,
+        estado_actual: "Registrado",
+        descripcion,
+        fecha_registro: fecha
+      });
+
+      state.cambios_estado.push({
+        id_cambio: nextCode("CAM-", state.cambios_estado, "id_cambio"),
+        codigo_req: codigo,
+        estado_previo: "—",
+        estado_nuevo: "Registrado",
+        autor: `${currentUser.nombre} (${currentUser.perfil})`,
+        fecha
+      });
+
+      rawFiles.forEach((file) => {
+        const arcId = nextCode("ARC-", state.archivos, "id_archivo");
+        uploadedFileBlobs.set(arcId, file);
+        state.archivos.unshift({
+          id_archivo: arcId,
+          codigo_req: codigo,
+          id_observacion: "",
+          nombre: file.name,
+          tipo_mime: file.type || "application/octet-stream",
+          tamano: formatBytes(file.size),
+          referencia: "Documento adjuntado al registrar el requerimiento.",
+          url_preview: "",
+          url_download: "",
+          autor: `${currentUser.nombre} (${currentUser.perfil})`,
+          fecha
+        });
+      });
+
+      selectedReqCode = codigo;
+      saveState();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalNuevoReq")).hide();
+      renderAll();
+      notify(`Requerimiento ${codigo} registrado correctamente.`, "success");
+    });
+
+    function descargarReporteCSV() {
+      const headers = [
+        "Codigo",
+        "Area_Origen",
+        "Registrado_Por",
+        "Perfil_Registro",
+        "Estado_Actual",
+        "Fecha_Registro",
+        "Total_Observaciones",
+        "Visto_Bueno_AU",
+        "Derivacion_EC",
+        "Conformidad_RP"
+      ];
+
+      const rows = state.requerimientos.map((r) => {
+        const obsCount = state.observaciones.filter((o) => o.codigo_req === r.codigo).length;
+        const val = getValidationStateForReq(r.codigo);
+        return [
+          r.codigo,
+          `"${String(r.area).replace(/"/g, '""')}"`,
+          `"${String(r.registro_por).replace(/"/g, '""')}"`,
+          r.perfil_registro,
+          `"${r.estado_actual}"`,
+          r.fecha_registro,
+          obsCount,
+          val.vb
+            ? `"Sí (${val.vb.fecha})"`
+            : val.flowRestartedByRejection && val.lastRejection.tipo === "Visto bueno rechazado"
+            ? `"Reiniciado por rechazo (${val.lastRejection.fecha})"`
+            : "Pendiente",
+          val.derivacion ? `"Sí (${val.derivacion.fecha})"` : "Pendiente",
+          val.conformidad
+            ? `"Sí (${val.conformidad.fecha})"`
+            : val.flowRestartedByRejection && val.lastRejection.tipo === "Conformidad rechazada"
+            ? `"Reiniciado por rechazo (${val.lastRejection.fecha})"`
+            : "Pendiente"
+        ].join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Reporte_Requerimientos_INEI_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      notify("Reporte CSV descargado correctamente.", "success");
+    }
+
+    document.getElementById("filterReqCodigo").addEventListener("input", renderRequerimientosTable);
+    document.getElementById("filterReqEstado").addEventListener("change", renderRequerimientosTable);
+
+    /* ==========================================================================
+       MÓDULO 2: SEGUIMIENTO, OBSERVACIONES Y SUBSANACIÓN
+       ========================================================================== */
+    function renderSeguimientoModule() {
+      const req = state.requerimientos.find((r) => r.codigo === selectedReqCode);
+      if (!req) return;
+
+      document.getElementById("segReqSummaryCard").innerHTML = `
+        <div class="bg-light border rounded-3 p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <span class="fw-bold small text-dark">${esc(req.area)}</span>
+            ${statusBadge(req.estado_actual)}
+          </div>
+          <div class="small text-secondary">${esc(req.descripcion)}</div>
+          <div class="text-muted mt-1" style="font-size: 0.74rem;">
+            Registrado por <strong>${esc(req.registro_por)}</strong> (${esc(req.perfil_registro)}) · ${esc(req.fecha_registro)}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("segEstadoPrevioInput").value = req.estado_actual;
+      document.getElementById("segNuevoEstadoSelect").value = req.estado_actual;
+
+      const cambios = state.cambios_estado.filter((c) => c.codigo_req === req.codigo);
+      document.getElementById("segHistoryCount").textContent = `${cambios.length} cambio(s)`;
+      const timelineEl = document.getElementById("segTimelineContainer");
+
+      if (cambios.length === 0) {
+        timelineEl.innerHTML = `<div class="text-muted small">Sin cambios de estado registrados aún.</div>`;
+      } else {
+        timelineEl.innerHTML = [...cambios]
+          .reverse()
+          .map(
+            (c, idx) => `
+              <div class="timeline-entry ${idx === 0 ? "latest" : ""}">
+                <span class="timeline-marker"></span>
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                  <span class="code-tag" style="font-size: 0.7rem;">${esc(c.id_cambio)}</span>
+                  <span class="text-muted font-mono" style="font-size: 0.72rem;">${esc(c.fecha)}</span>
+                </div>
+                <div class="small fw-semibold text-dark">
+                  <span class="text-muted">${esc(c.estado_previo)}</span>
+                  <i class="bi bi-arrow-right mx-1 text-primary"></i>
+                  <span>${esc(c.estado_nuevo)}</span>
+                </div>
+                <div class="text-muted mt-1" style="font-size: 0.73rem;">Autor: ${esc(c.autor)}</div>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      const obsList = state.observaciones.filter((o) => o.codigo_req === req.codigo);
+      document.getElementById("obsReqCountBadge").textContent = `${obsList.length} obs.`;
+      const obsContainer = document.getElementById("obsListContainer");
+
+      if (obsList.length === 0) {
+        obsContainer.innerHTML = `
+          <div class="text-center py-4 bg-light rounded-3 border">
+            <i class="bi bi-check2-circle fs-3 text-success d-block mb-1"></i>
+            <p class="text-muted small mb-0">No hay observaciones registradas para este requerimiento.</p>
+          </div>
+        `;
+        return;
+      }
+
+      obsContainer.innerHTML = [...obsList]
+        .reverse()
+        .map((obs) => {
+          const subs = state.subsanaciones.filter((s) => s.id_observacion === obs.id_observacion);
+          const obsFiles = state.archivos.filter((a) => a.id_observacion === obs.id_observacion);
+          const isSubsanada = subs.length > 0;
+
+          return `
+            <div class="border rounded-3 p-3 ${isSubsanada ? "bg-light border-success-subtle" : "bg-white border-danger-subtle"}">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="code-tag" style="font-size: 0.73rem;">${esc(obs.id_observacion)}</span>
+                  ${
+                    isSubsanada
+                      ? `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Con subsanación (${subs.length})</span>`
+                      : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-exclamation-circle me-1"></i>Pendiente de subsanación</span>`
+                  }
+                </div>
+                <span class="text-muted font-mono" style="font-size: 0.72rem;">${esc(obs.fecha)}</span>
+              </div>
+
+              <p class="small text-dark fw-medium mb-1">${esc(obs.descripcion)}</p>
+              <div class="text-muted mb-2" style="font-size: 0.73rem;">Observado por: <strong>${esc(obs.autor)}</strong></div>
+
+              ${
+                obsFiles.length > 0
+                  ? `<div class="d-flex flex-wrap gap-1 mb-2">
+                      ${obsFiles
+                        .map(
+                          (f) => `
+                            <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size:0.72rem;" onclick="previsualizarArchivo('${esc(f.id_archivo)}')">
+                              <i class="bi bi-paperclip me-1"></i>${esc(f.nombre)}
+                            </button>
+                          `
+                        )
+                        .join("")}
+                    </div>`
+                  : ""
+              }
+
+              ${
+                subs.length > 0
+                  ? `<div class="border-start border-3 border-success ps-3 mt-2 d-flex flex-column gap-2">
+                      ${subs
+                        .map(
+                          (s) => `
+                            <div class="bg-white border rounded-2 p-2 small">
+                              <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold text-success" style="font-size: 0.74rem;">
+                                  <i class="bi bi-reply-fill me-1"></i>Subsanación (${esc(s.id_subsanacion)})
+                                </span>
+                                <span class="text-muted font-mono" style="font-size: 0.7rem;">${esc(s.fecha)}</span>
+                              </div>
+                              <div class="text-dark mt-1">${esc(s.respuesta)}</div>
+                              <div class="text-muted mt-1" style="font-size: 0.71rem;">Atendido por: <strong>${esc(s.autor)}</strong></div>
+                            </div>
+                          `
+                        )
+                        .join("")}
+                    </div>`
+                  : ""
+              }
+
+              ${
+                canSubsanarObs()
+                  ? `<form class="mt-3 pt-2 border-top d-flex gap-2" onsubmit="registrarSubsanacion(event, '${esc(obs.id_observacion)}')">
+                      <input type="text" class="form-control form-control-sm" placeholder="Registrar respuesta o subsanación vinculada a ${esc(obs.id_observacion)}..." required />
+                      <button type="submit" class="btn btn-sm btn-success text-nowrap fw-semibold">
+                        <i class="bi bi-check2 me-1"></i>Subsanar
+                      </button>
+                    </form>`
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("segReqSelector").addEventListener("change", function (e) {
+      selectedReqCode = e.target.value;
+      syncAllReqSelectors();
+      renderSeguimientoModule();
+      renderValidacionModule();
+    });
+
+    document.getElementById("formActualizarEstado").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!canActualizarEstado()) return;
+
+      const req = state.requerimientos.find((r) => r.codigo === selectedReqCode);
+      if (!req) return;
+
+      const nuevoEstado = document.getElementById("segNuevoEstadoSelect").value;
+      if (nuevoEstado === req.estado_actual) {
+        notify("Seleccione un estado distinto al estado actual para registrar el cambio.", "warning");
+        return;
+      }
+
+      if (isCloudModeActive()) {
+        const res = await callGasPost(
+          {
+            action: "actualizarEstado",
+            userId: currentUser.id_usuario,
+            codigo_req: req.codigo,
+            nuevo_estado: nuevoEstado
+          },
+          "Actualizando estado en Google Sheets..."
+        );
+        if (!res.ok) {
+          notify(res.error || "Error al actualizar el estado.", "danger");
+          return;
+        }
+        applyServerState(res.data);
+        renderAll();
+        notify(`Estado de ${req.codigo} actualizado a "${nuevoEstado}".`, "success");
+        return;
+      }
+
+      const estadoPrevio = req.estado_actual;
+      req.estado_actual = nuevoEstado;
+
+      state.cambios_estado.push({
+        id_cambio: nextCode("CAM-", state.cambios_estado, "id_cambio"),
+        codigo_req: req.codigo,
+        estado_previo: estadoPrevio,
+        estado_nuevo: nuevoEstado,
+        autor: `${currentUser.nombre} (${currentUser.perfil})`,
+        fecha: nowStr()
+      });
+
+      saveState();
+      renderAll();
+      notify(`Estado de ${req.codigo} actualizado a "${nuevoEstado}".`, "success");
+    });
+
+    document.getElementById("formNuevaObservacion").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!canRegistrarObs()) return;
+
+      const req = state.requerimientos.find((r) => r.codigo === selectedReqCode);
+      if (!req) return;
+
+      const desc = document.getElementById("obsDescripcionInput").value.trim();
+      if (!desc) return;
+
+      if (isCloudModeActive()) {
+        const res = await callGasPost(
+          {
+            action: "registrarObservacion",
+            userId: currentUser.id_usuario,
+            codigo_req: req.codigo,
+            descripcion: desc
+          },
+          "Registrando observación en Google Sheets..."
+        );
+        if (!res.ok) {
+          notify(res.error || "Error al registrar observación.", "danger");
+          return;
+        }
+        document.getElementById("obsDescripcionInput").value = "";
+        applyServerState(res.data);
+        renderAll();
+        notify(`Observación ${res.id_observacion} vinculada a ${req.codigo}.`, "danger");
+        return;
+      }
+
+      const obsId = nextCode("OBS-", state.observaciones, "id_observacion");
+      state.observaciones.push({
+        id_observacion: obsId,
+        codigo_req: req.codigo,
+        autor: `${currentUser.nombre} (${currentUser.perfil})`,
+        descripcion: desc,
+        fecha: nowStr()
+      });
+
+      document.getElementById("obsDescripcionInput").value = "";
+      saveState();
+      renderAll();
+      notify(`Observación ${obsId} vinculada al requerimiento ${req.codigo}.`, "danger");
+    });
+
+    async function registrarSubsanacion(e, idObservacion) {
+      e.preventDefault();
+      if (!canSubsanarObs()) return;
+
+      const input = e.target.querySelector("input");
+      const respuesta = (input.value || "").trim();
+      if (!respuesta) return;
+
+      if (isCloudModeActive()) {
+        const res = await callGasPost(
+          {
+            action: "subsanarObservacion",
+            userId: currentUser.id_usuario,
+            id_observacion: idObservacion,
+            respuesta
+          },
+          "Guardando subsanación en Google Sheets..."
+        );
+        if (!res.ok) {
+          notify(res.error || "Error al registrar subsanación.", "danger");
+          return;
+        }
+        applyServerState(res.data);
+        renderAll();
+        notify(`Subsanación ${res.id_subsanacion} registrada para ${idObservacion}.`, "success");
+        return;
+      }
+
+      const subId = nextCode("SUB-", state.subsanaciones, "id_subsanacion");
+      state.subsanaciones.push({
+        id_subsanacion: subId,
+        id_observacion: idObservacion,
+        autor: `${currentUser.nombre} (${currentUser.perfil})`,
+        respuesta,
+        fecha: nowStr()
+      });
+
+      saveState();
+      renderAll();
+      notify(`Subsanación ${subId} registrada para la observación ${idObservacion}.`, "success");
+    }
+
+    /* ==========================================================================
+       MÓDULO 3: ARCHIVOS, VISTA PREVIA Y DESCARGA (GOOGLE DRIVE)
+       ========================================================================== */
+    const dropzoneEl = document.getElementById("fileDropzone");
+    const fileInputEl = document.getElementById("fileUploadInput");
+
+    dropzoneEl.addEventListener("click", () => {
+      if (canSubirArchivos()) fileInputEl.click();
+    });
+    dropzoneEl.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.add("dragover");
+    });
+    dropzoneEl.addEventListener("dragleave", () => dropzoneEl.classList.remove("dragover"));
+    dropzoneEl.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.remove("dragover");
+      if (canSubirArchivos() && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        addPendingUploadFiles(e.dataTransfer.files);
+      }
+    });
+
+    fileInputEl.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        addPendingUploadFiles(e.target.files);
+      }
+    });
+
+    function addPendingUploadFiles(fileList) {
+      Array.from(fileList).forEach((f) => pendingUploadFiles.push(f));
+      renderPendingFilesPreview();
+    }
+
+    function removePendingFile(idx) {
+      pendingUploadFiles.splice(idx, 1);
+      renderPendingFilesPreview();
+    }
+
+    function renderPendingFilesPreview() {
+      const box = document.getElementById("selectedFilesPreview");
+      if (pendingUploadFiles.length === 0) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = pendingUploadFiles
+        .map(
+          (f, i) => `
+            <div class="d-flex justify-content-between align-items-center bg-light border rounded-2 px-2 py-1 small">
+              <span class="text-truncate"><i class="bi bi-file-earmark me-1 text-primary"></i>${esc(f.name)} <span class="text-muted">(${formatBytes(f.size)})</span></span>
+              <button type="button" class="btn btn-sm text-danger p-0 ms-2" onclick="removePendingFile(${i})"><i class="bi bi-x-lg"></i></button>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    document.getElementById("fileReqSelect").addEventListener("change", updateObsSelectForFileUpload);
+    document.getElementById("filterFilesByReq").addEventListener("change", renderArchivosModule);
+
+    document.getElementById("formSubirArchivo").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!canSubirArchivos()) return;
+
+      const codigoReq = document.getElementById("fileReqSelect").value;
+      const idObs = document.getElementById("fileObsOptionalSelect").value || "";
+      const refText = document.getElementById("fileReferenciaInput").value.trim();
+
+      if (!codigoReq || pendingUploadFiles.length === 0) {
+        notify("Seleccione al menos un archivo para vincular al requerimiento.", "warning");
+        return;
+      }
+
+      if (isCloudModeActive()) {
+        try {
+          const encodedFiles = await Promise.all(pendingUploadFiles.map((f) => fileToBase64Payload(f)));
+          const res = await callGasPost(
+            {
+              action: "subirArchivos",
+              userId: currentUser.id_usuario,
+              codigo_req: codigoReq,
+              id_observacion: idObs,
+              referencia: refText,
+              archivos: encodedFiles
+            },
+            "Subiendo archivo(s) a Google Drive..."
+          );
+          if (!res.ok) {
+            notify(res.error || "Error al subir archivos a Google Drive.", "danger");
+            return;
+          }
+          pendingUploadFiles = [];
+          fileInputEl.value = "";
+          document.getElementById("fileReferenciaInput").value = "";
+          renderPendingFilesPreview();
+          applyServerState(res.data);
+          renderAll();
+          notify(`Archivo(s) almacenados en Google Drive para ${codigoReq}.`, "success");
+        } catch (err) {
+          notify(err.message, "danger");
+        }
+        return;
+      }
+
+      // Modo Local
+      const fecha = nowStr();
+      pendingUploadFiles.forEach((file) => {
+        const arcId = nextCode("ARC-", state.archivos, "id_archivo");
+        uploadedFileBlobs.set(arcId, file);
+        state.archivos.unshift({
+          id_archivo: arcId,
+          codigo_req: codigoReq,
+          id_observacion: idObs,
+          nombre: file.name,
+          tipo_mime: file.type || "application/octet-stream",
+          tamano: formatBytes(file.size),
+          referencia: refText || "Documento adjunto vinculado al requerimiento.",
+          url_preview: "",
+          url_download: "",
+          autor: `${currentUser.nombre} (${currentUser.perfil})`,
+          fecha
+        });
+      });
+
+      pendingUploadFiles = [];
+      fileInputEl.value = "";
+      document.getElementById("fileReferenciaInput").value = "";
+      renderPendingFilesPreview();
+      saveState();
+      renderAll();
+      notify(`Archivo(s) vinculados correctamente a ${codigoReq}.`, "success");
+    });
+
+    function renderArchivosModule() {
+      const filterCode = document.getElementById("filterFilesByReq").value;
+      const list = state.archivos.filter((a) => !filterCode || a.codigo_req === filterCode);
+      const container = document.getElementById("archivosListContainer");
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-4 bg-light rounded-3 border">
+            <i class="bi bi-folder2 fs-2 text-muted d-block mb-1"></i>
+            <p class="text-muted small mb-0">No hay archivos asociados para el filtro seleccionado.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((arc) => {
+          const ext = (arc.nombre.split(".").pop() || "").toLowerCase();
+          const hasDrive = Boolean(arc.url_preview);
+          const isCompatible = hasDrive || ["pdf", "png", "jpg", "jpeg", "txt", "csv"].includes(ext);
+          const iconClass =
+            ext === "pdf"
+              ? "bi-file-earmark-pdf-fill text-danger"
+              : ["png", "jpg", "jpeg"].includes(ext)
+              ? "bi-file-earmark-image-fill text-primary"
+              : ["csv", "xls", "xlsx"].includes(ext)
+              ? "bi-file-earmark-spreadsheet-fill text-success"
+              : "bi-file-earmark-text-fill text-secondary";
+
+          return `
+            <div class="border rounded-3 p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="d-flex align-items-start gap-3">
+                <i class="bi ${iconClass} fs-2"></i>
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-bold small text-dark">${esc(arc.nombre)}</span>
+                    <span class="code-tag" style="font-size: 0.7rem;">${esc(arc.codigo_req)}</span>
+                    ${arc.id_observacion ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size:0.68rem;">${esc(arc.id_observacion)}</span>` : ""}
+                    ${hasDrive ? `<span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:0.68rem;"><i class="bi bi-cloud-check me-1"></i>Drive</span>` : ""}
+                  </div>
+                  <div class="small text-secondary mt-1">${esc(arc.referencia)}</div>
+                  <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                    Subido por <strong>${esc(arc.autor)}</strong> · ${esc(arc.fecha)} · ${esc(arc.tamano)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 ms-auto">
+                <button type="button" class="btn btn-sm ${isCompatible ? "btn-outline-primary" : "btn-outline-secondary"}" onclick="previsualizarArchivo('${esc(arc.id_archivo)}')">
+                  <i class="bi bi-eye me-1"></i>Vista Previa
+                </button>
+                <button type="button" class="btn btn-sm btn-inei" onclick="descargarArchivo('${esc(arc.id_archivo)}')">
+                  <i class="bi bi-download me-1"></i>Descargar
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function previsualizarArchivo(idArchivo) {
+      const arc = state.archivos.find((a) => a.id_archivo === idArchivo);
+      if (!arc) return;
+
+      const ext = (arc.nombre.split(".").pop() || "").toLowerCase();
+      const titleEl = document.getElementById("previewModalTitle");
+      const bodyEl = document.getElementById("previewModalBody");
+      const metaEl = document.getElementById("previewModalMeta");
+      const dlBtn = document.getElementById("previewModalDownloadBtn");
+
+      titleEl.innerHTML = `<i class="bi bi-eye me-2"></i>Vista Previa · ${esc(arc.nombre)}`;
+      metaEl.textContent = `${arc.codigo_req} · ${arc.tamano} · ${arc.fecha}`;
+      dlBtn.onclick = () => descargarArchivo(arc.id_archivo);
+
+      // Si el archivo está alojado en Google Drive, usar su visor oficial embebido
+      if (arc.url_preview) {
+        bodyEl.innerHTML = `
+          <iframe src="${esc(arc.url_preview)}" class="w-100 rounded border bg-white" style="height: 460px;" allow="autoplay"></iframe>
+        `;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("modalPreviewArchivo")).show();
+        return;
+      }
+
+      const liveFile = uploadedFileBlobs.get(arc.id_archivo);
+
+      if (liveFile) {
+        if (["png", "jpg", "jpeg"].includes(ext)) {
+          const url = URL.createObjectURL(liveFile);
+          bodyEl.innerHTML = `<div class="text-center"><img src="${url}" alt="${esc(arc.nombre)}" class="img-fluid rounded border shadow-sm" style="max-height: 430px;" /></div>`;
+        } else if (ext === "pdf") {
+          const url = URL.createObjectURL(liveFile);
+          bodyEl.innerHTML = `<iframe src="${url}" class="w-100 rounded border bg-white" style="height: 440px;"></iframe>`;
+        } else if (["txt", "csv"].includes(ext)) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            bodyEl.innerHTML = `<pre class="bg-white border rounded p-3 small font-mono mb-0" style="max-height: 420px; overflow:auto;">${esc(reader.result)}</pre>`;
+          };
+          reader.readAsText(liveFile);
+        } else {
+          bodyEl.innerHTML = `
+            <div class="text-center py-4 bg-white rounded-3 border">
+              <i class="bi bi-file-earmark-lock fs-1 text-warning d-block mb-2"></i>
+              <p class="fw-semibold mb-1">Formato (.${esc(ext)}) sin vista previa directa en navegador local</p>
+              <p class="small text-muted mb-0">Puede descargar el archivo íntegro mediante el botón <strong>Descargar Archivo</strong>.</p>
+            </div>
+          `;
+        }
+      } else {
+        bodyEl.innerHTML = `
+          <div class="bg-white border rounded-3 p-4 shadow-sm">
+            <div class="d-flex justify-content-between border-bottom pb-2 mb-3">
+              <span class="fw-bold text-primary">INSTITUTO NACIONAL DE ESTADÍSTICA E INFORMÁTICA · INEI</span>
+              <span class="code-tag">${esc(arc.codigo_req)}</span>
+            </div>
+            <h6 class="fw-bold mb-2">${esc(arc.nombre)}</h6>
+            <p class="small text-secondary mb-0">${esc(arc.referencia)}</p>
+          </div>
+        `;
+      }
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalPreviewArchivo")).show();
+    }
+
+    function descargarArchivo(idArchivo) {
+      const arc = state.archivos.find((a) => a.id_archivo === idArchivo);
+      if (!arc) return;
+
+      // Descarga directa desde Google Drive si está conectado
+      if (arc.url_download) {
+        window.open(arc.url_download, "_blank");
+        notify(`Iniciando descarga desde Google Drive: "${arc.nombre}"...`, "primary");
+        return;
+      }
+
+      const liveFile = uploadedFileBlobs.get(arc.id_archivo);
+      const blob =
+        liveFile ||
+        new Blob(
+          [
+            `SGR-INEI - Archivo Vinculado\n` +
+              `ID Archivo: ${arc.id_archivo}\n` +
+              `Requerimiento: ${arc.codigo_req}\n` +
+              `Nombre: ${arc.nombre}\n` +
+              `Referencia: ${arc.referencia}\n` +
+              `Autor: ${arc.autor}\n` +
+              `Fecha: ${arc.fecha}\n`
+          ],
+          { type: "text/plain;charset=utf-8" }
+        );
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = arc.nombre;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify(`Descargando "${arc.nombre}"...`, "primary");
+    }
+
+    /* ==========================================================================
+       MÓDULO 4: VALIDACIÓN SECUENCIAL CON REINICIO POR RECHAZO
+       ========================================================================== */
+    function renderValidacionModule() {
+      const req = state.requerimientos.find((r) => r.codigo === selectedReqCode);
+      if (!req) return;
+
+      document.getElementById("valReqHeaderSummary").innerHTML = `
+        <div class="bg-light border rounded-3 p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <span class="fw-bold small text-dark">${esc(req.area)}</span>
+            ${statusBadge(req.estado_actual)}
+          </div>
+          <div class="small text-secondary">${esc(req.descripcion)}</div>
+        </div>
+      `;
+
+      const {
+        vb,
+        derivacion,
+        conformidad,
+        lastRejection,
+        flowRestartedByRejection,
+        historial
+      } = getValidationStateForReq(req.codigo);
+      const container = document.getElementById("validationChainContainer");
+
+      const restartAlertHtml = flowRestartedByRejection
+        ? `
+          <div class="col-12">
+            <div class="alert alert-danger border-danger-subtle mb-0 d-flex flex-wrap align-items-start gap-2 small">
+              <i class="bi bi-arrow-counterclockwise fs-5 text-danger"></i>
+              <div>
+                <div class="fw-bold">
+                  Flujo de validación reiniciado por ${esc(lastRejection.tipo)} (${esc(lastRejection.id_evento)})
+                </div>
+                <div class="mt-1"><strong>Motivo registrado:</strong> ${esc(lastRejection.motivo || "Sin detalle")}</div>
+                <div class="text-muted mt-1" style="font-size: 0.76rem;">
+                  Registrado por <strong>${esc(lastRejection.autor)}</strong> el ${esc(lastRejection.fecha)}. El proceso vuelve al <strong>Paso 1 (Visto Bueno del Área Usuaria)</strong>.
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+        : "";
+
+      const step1Html = `
+        <div class="col-12 col-lg-4">
+          <div class="validation-step-card ${vb ? "completed" : "active-turn"}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="step-number-circle ${vb ? "bg-success text-white" : "bg-primary text-white"}">1</span>
+              <span class="badge bg-info text-dark">Rol: Área Usuaria (AU)</span>
+            </div>
+            <h4 class="h6 fw-bold mb-1">Visto Bueno del Área Usuaria</h4>
+            <p class="small text-muted mb-3">
+              El Área Usuaria valida o rechaza funcionalmente la solución implementada.
+            </p>
+            ${
+              vb
+                ? `<div class="bg-white border border-success-subtle rounded-2 p-2 small mb-2">
+                    <div class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Visto Bueno Aprobado (${esc(vb.id_evento)})</div>
+                    <div class="text-muted mt-1">Autor: <strong>${esc(vb.autor)}</strong></div>
+                    <div class="text-muted font-mono" style="font-size: 0.72rem;">Fecha: ${esc(vb.fecha)}</div>
+                  </div>`
+                : `
+                  <div class="d-flex flex-column gap-2">
+                    <button type="button" class="btn btn-sm btn-info text-dark fw-semibold" ${!canDarVistoBueno() ? "disabled" : ""} onclick="ejecutarValidacion('Visto bueno', '${esc(req.codigo)}', '')">
+                      <i class="bi bi-hand-thumbs-up-fill me-1"></i>Dar Visto Bueno (AU)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" ${!canDarVistoBueno() ? "disabled" : ""} onclick="abrirModalRechazo('VB', '${esc(req.codigo)}', '')">
+                      <i class="bi bi-x-circle me-1"></i>Rechazar Visto Bueno (AU)
+                    </button>
+                    ${!canDarVistoBueno() ? `<small class="text-muted mt-1"><i class="bi bi-lock me-1"></i>Acción exclusiva del Área Usuaria (AU).</small>` : ""}
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+
+      const step2Html = `
+        <div class="col-12 col-lg-4">
+          <div class="validation-step-card ${derivacion ? "completed" : vb ? "active-turn" : ""}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="step-number-circle ${derivacion ? "bg-success text-white" : vb ? "bg-primary text-white" : "bg-secondary-subtle text-secondary"}">2</span>
+              <span class="badge bg-primary">Rol: Especialista Calidad (EC)</span>
+            </div>
+            <h4 class="h6 fw-bold mb-1">Derivación del Visto Bueno</h4>
+            <p class="small text-muted mb-3">
+              El Especialista deriva el Visto Bueno aprobado al Responsable del Proyecto.
+            </p>
+            ${
+              derivacion
+                ? `<div class="bg-white border border-success-subtle rounded-2 p-2 small mb-2">
+                    <div class="text-success fw-bold"><i class="bi bi-send-check-fill me-1"></i>Derivado al RP (${esc(derivacion.id_evento)})</div>
+                    <div class="text-muted mt-1">Vinculado a: <span class="font-mono">${esc(derivacion.id_evento_previo)}</span></div>
+                    <div class="text-muted">Autor: <strong>${esc(derivacion.autor)}</strong></div>
+                    <div class="text-muted font-mono" style="font-size: 0.72rem;">Fecha: ${esc(derivacion.fecha)}</div>
+                  </div>`
+                : !vb
+                ? `<div class="alert alert-light border small text-muted mb-0">
+                    <i class="bi bi-hourglass-split me-1"></i>Bloqueado: Requiere Visto Bueno aprobado del Área Usuaria.
+                  </div>`
+                : `<div class="d-grid">
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold" ${!canDerivarVistoBueno() ? "disabled" : ""} onclick="ejecutarValidacion('Derivación del visto bueno', '${esc(req.codigo)}', '${esc(vb.id_evento)}')">
+                      <i class="bi bi-send-fill me-1"></i>Derivar Visto Bueno al RP (EC)
+                    </button>
+                    ${!canDerivarVistoBueno() ? `<small class="text-muted mt-2"><i class="bi bi-lock me-1"></i>Acción exclusiva del Especialista (EC).</small>` : ""}
+                  </div>`
+            }
+          </div>
+        </div>
+      `;
+
+      const step3Html = `
+        <div class="col-12 col-lg-4">
+          <div class="validation-step-card ${conformidad ? "completed" : derivacion ? "active-turn" : ""}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="step-number-circle ${conformidad ? "bg-success text-white" : derivacion ? "bg-success text-white" : "bg-secondary-subtle text-secondary"}">3</span>
+              <span class="badge bg-success">Rol: Responsable Proyecto (RP)</span>
+            </div>
+            <h4 class="h6 fw-bold mb-1">Conformidad del Proyecto</h4>
+            <p class="small text-muted mb-3">
+              El Responsable del Proyecto otorga o rechaza la conformidad final tras recibir la derivación.
+            </p>
+            ${
+              conformidad
+                ? `<div class="bg-white border border-success-subtle rounded-2 p-2 small mb-2">
+                    <div class="text-success fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Conformidad Emitida (${esc(conformidad.id_evento)})</div>
+                    <div class="text-muted mt-1">Vinculada a: <span class="font-mono">${esc(conformidad.id_evento_previo)}</span></div>
+                    <div class="text-muted">Autor: <strong>${esc(conformidad.autor)}</strong></div>
+                    <div class="text-muted font-mono" style="font-size: 0.72rem;">Fecha: ${esc(conformidad.fecha)}</div>
+                  </div>`
+                : !derivacion
+                ? `<div class="alert alert-light border small text-muted mb-0">
+                    <i class="bi bi-hourglass-split me-1"></i>Bloqueado: Requiere que el Especialista (EC) derive el Visto Bueno.
+                  </div>`
+                : `
+                  <div class="d-flex flex-column gap-2">
+                    <button type="button" class="btn btn-sm btn-success fw-semibold" ${!canDarConformidad() ? "disabled" : ""} onclick="ejecutarValidacion('Conformidad', '${esc(req.codigo)}', '${esc(derivacion.id_evento)}')">
+                      <i class="bi bi-patch-check-fill me-1"></i>Dar Conformidad Final (RP)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" ${!canDarConformidad() ? "disabled" : ""} onclick="abrirModalRechazo('CONFORMIDAD', '${esc(req.codigo)}', '${esc(derivacion.id_evento)}')">
+                      <i class="bi bi-x-circle me-1"></i>Rechazar Conformidad (RP)
+                    </button>
+                    ${!canDarConformidad() ? `<small class="text-muted mt-1"><i class="bi bi-lock me-1"></i>Acción exclusiva del Responsable del Proyecto (RP).</small>` : ""}
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = restartAlertHtml + step1Html + step2Html + step3Html;
+
+      const histCountEl = document.getElementById("valHistoryCount");
+      const histContainer = document.getElementById("valHistoryContainer");
+      histCountEl.textContent = `${historial.length} evento(s)`;
+
+      if (historial.length === 0) {
+        histContainer.innerHTML = `<div class="text-muted small">Aún no se han registrado eventos de visto bueno, derivación o conformidad para este requerimiento.</div>`;
+      } else {
+        histContainer.innerHTML =
+          `<div class="d-flex flex-column gap-2">` +
+          [...historial]
+            .reverse()
+            .map((ev) => {
+              const isRejected = String(ev.tipo).toLowerCase().includes("rechazad");
+              const badgeClass = isRejected
+                ? "bg-danger"
+                : ev.tipo === "Conformidad"
+                ? "bg-success"
+                : ev.tipo === "Derivación del visto bueno"
+                ? "bg-primary"
+                : "bg-info text-dark";
+              return `
+                <div class="border rounded-3 p-2 px-3 ${isRejected ? "bg-danger-subtle border-danger-subtle" : "bg-light"}">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="code-tag" style="font-size: 0.72rem;">${esc(ev.id_evento)}</span>
+                      <span class="badge ${badgeClass}">${esc(ev.tipo)}</span>
+                      ${ev.id_evento_previo ? `<span class="text-muted font-mono" style="font-size: 0.72rem;">Ref: ${esc(ev.id_evento_previo)}</span>` : ""}
+                    </div>
+                    <span class="text-muted font-mono" style="font-size: 0.73rem;">${esc(ev.fecha)}</span>
+                  </div>
+                  ${ev.motivo ? `<div class="small text-dark mt-1"><strong>Motivo del rechazo:</strong> ${esc(ev.motivo)}</div>` : ""}
+                  <div class="text-muted mt-1" style="font-size: 0.74rem;">Registrado por: <strong>${esc(ev.autor)}</strong></div>
+                </div>
+              `;
+            })
+            .join("") +
+          `</div>`;
+      }
+    }
+
+    document.getElementById("valReqSelector").addEventListener("change", function (e) {
+      selectedReqCode = e.target.value;
+      syncAllReqSelectors();
+      renderSeguimientoModule();
+      renderValidacionModule();
+    });
+
+    function abrirModalRechazo(tipo, codigoReq, idEventoPrevio) {
+      if (tipo === "VB" && !canDarVistoBueno()) return;
+      if (tipo === "CONFORMIDAD" && !canDarConformidad()) return;
+
+      document.getElementById("formRechazoValidacion").reset();
+      document.getElementById("rechazoErrorBox").classList.add("d-none");
+      document.getElementById("rechazoTipoInput").value = tipo;
+      document.getElementById("rechazoCodigoReqInput").value = codigoReq;
+      document.getElementById("rechazoEventoPrevioInput").value = idEventoPrevio || "";
+
+      const titulo =
+        tipo === "VB"
+          ? "Rechazar Visto Bueno (Área Usuaria)"
+          : "Rechazar Conformidad (Responsable del Proyecto)";
+      document.getElementById("modalRechazoTitle").innerHTML = `<i class="bi bi-x-octagon-fill me-2"></i>${titulo}`;
+
+      document.getElementById("rechazoResumenBox").innerHTML = `
+        <div><strong>Requerimiento:</strong> <span class="code-tag">${esc(codigoReq)}</span></div>
+        <div class="mt-1"><strong>Responsable que rechaza:</strong> ${esc(currentUser.nombre)} (${esc(currentUser.perfil)})</div>
+        <div class="text-danger mt-2" style="font-size: 0.78rem;">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Al confirmar el rechazo, el flujo de validación se reiniciará desde el <strong>Paso 1 (Visto Bueno del Área Usuaria)</strong>.
+        </div>
+      `;
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalRechazoValidacion")).show();
+    }
+
+    document.getElementById("formRechazoValidacion").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const tipo = document.getElementById("rechazoTipoInput").value;
+      const codigoReq = document.getElementById("rechazoCodigoReqInput").value;
+      const idEventoPrevio = document.getElementById("rechazoEventoPrevioInput").value || null;
+      const motivo = document.getElementById("rechazoMotivoInput").value.trim();
+      const errBox = document.getElementById("rechazoErrorBox");
+
+      if (!motivo) {
+        errBox.textContent = "Debe ingresar el motivo del rechazo para registrar la decisión.";
+        errBox.classList.remove("d-none");
+        return;
+      }
+      errBox.classList.add("d-none");
+
+      const tipoEvento = tipo === "VB" ? "Visto bueno rechazado" : "Conformidad rechazada";
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalRechazoValidacion")).hide();
+
+      await ejecutarValidacion(tipoEvento, codigoReq, idEventoPrevio, motivo);
+    });
+
+    async function ejecutarValidacion(tipoEvento, codigoReq, idEventoPrevio, motivo = "") {
+      if (isCloudModeActive()) {
+        const res = await callGasPost(
+          {
+            action: "registrarValidacion",
+            userId: currentUser.id_usuario,
+            codigo_req: codigoReq,
+            tipo: tipoEvento,
+            motivo
+          },
+          "Registrando decisión de validación en Google Sheets..."
+        );
+        if (!res.ok) {
+          notify(res.error || "No se pudo registrar la validación.", "danger");
+          return;
+        }
+        applyServerState(res.data);
+        renderAll();
+        const isRechazo = tipoEvento.toLowerCase().includes("rechazad");
+        notify(
+          isRechazo
+            ? `${tipoEvento} (${res.id_evento}): flujo reiniciado al Paso 1.`
+            : `${tipoEvento} (${res.id_evento}) registrado correctamente.`,
+          isRechazo ? "danger" : "success"
+        );
+        return;
+      }
+
+      // Modo Local
+      const newValId = nextCode("VAL-", state.eventos_validacion, "id_evento");
+      const fecha = nowStr();
+
+      state.eventos_validacion.push({
+        id_evento: newValId,
+        codigo_req: codigoReq,
+        id_evento_previo: idEventoPrevio || null,
+        tipo: tipoEvento,
+        motivo,
+        autor: `${currentUser.nombre} (${currentUser.perfil})`,
+        fecha
+      });
+
+      if (tipoEvento === "Conformidad") {
+        const req = state.requerimientos.find((r) => r.codigo === codigoReq);
+        if (req && req.estado_actual !== "Con conformidad") {
+          const prev = req.estado_actual;
+          req.estado_actual = "Con conformidad";
+          state.cambios_estado.push({
+            id_cambio: nextCode("CAM-", state.cambios_estado, "id_cambio"),
+            codigo_req: codigoReq,
+            estado_previo: prev,
+            estado_nuevo: "Con conformidad",
+            autor: `${currentUser.nombre} (${currentUser.perfil})`,
+            fecha
+          });
+        }
+      }
+
+      saveState();
+      renderAll();
+      const isRechazo = tipoEvento.toLowerCase().includes("rechazad");
+      notify(
+        isRechazo
+          ? `${tipoEvento} (${newValId}): el flujo de validación se ha reiniciado al Paso 1.`
+          : `${tipoEvento} (${newValId}) registrado para ${codigoReq}.`,
+        isRechazo ? "danger" : "success"
+      );
+    }
+
+    /* ==========================================================================
+       EVENTOS DE AUTENTICACIÓN Y ARRANQUE DE LA APLICACIÓN
+       ========================================================================== */
+    document.getElementById("formLogin").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailInput").value;
+      const pass = document.getElementById("loginPassInput").value;
+      loginWithCredentials(email, pass);
+    });
+
+    document.getElementById("togglePassBtn").addEventListener("click", function () {
+      const passInput = document.getElementById("loginPassInput");
+      const icon = this.querySelector("i");
+      if (passInput.type === "password") {
+        passInput.type = "text";
+        icon.className = "bi bi-eye-slash";
+      } else {
+        passInput.type = "password";
+        icon.className = "bi bi-eye";
+      }
+    });
+
+    document.getElementById("quickProfileSwitcher").addEventListener("change", function (e) {
+      const found = USUARIOS_SISTEMA.find((u) => u.email === e.target.value);
+      if (!found) return;
+      currentUser = found;
+      saveAuthSession(found);
+      renderAll();
+      notify(`Perfil cambiado a ${found.perfilNombre}.`, "primary");
+    });
+
+    // Inicialización al cargar el documento
+    updateCloudStatusIndicators();
+    initCatalogsAndSelectors();
+    if (currentUser) {
+      showAppScreen();
+      if (isCloudModeActive()) {
+        syncFromGoogleCloud(false);
+      } else {
+        renderAll();
+      }
+    }
+  </script>
+</body>
+</html>
