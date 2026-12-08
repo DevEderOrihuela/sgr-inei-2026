@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://lh3.googleusercontent.com; frame-src 'self' blob: https://drive.google.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://lh3.googleusercontent.com; frame-src 'self' blob: https://drive.google.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self';"
   />
   <title>SGR-INEI | Sistema de Gestión de Requerimientos Informáticos</title>
 
@@ -2194,7 +2194,14 @@
       const modalTrigger = e.target.closest('[data-bs-toggle="modal"]');
       if (modalTrigger) {
         e.preventDefault();
-        UiOverlay.Modal.getInstance(modalTrigger.getAttribute("data-bs-target")).show();
+        const targetSelector = modalTrigger.getAttribute("data-bs-target");
+        if (targetSelector === "#modalConfigApi") {
+          const apiInput = document.getElementById("inputGasApiUrl");
+          const apiFb = document.getElementById("apiTestFeedback");
+          if (apiInput) apiInput.value = getServiceUrl();
+          if (apiFb) apiFb.classList.add("d-none");
+        }
+        UiOverlay.Modal.getInstance(targetSelector).show();
         return;
       }
 
