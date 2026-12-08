@@ -433,7 +433,7 @@
           </div>
 
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <!-- Usuario Autenticado (Solo lectura) -->
+            <!-- Usuario Autenticado -->
             <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-3 px-3 py-1 d-flex align-items-center gap-2">
               <i class="bi bi-person-circle fs-5 text-white"></i>
               <div class="lh-sm">
@@ -1025,7 +1025,7 @@
         <form id="formConfigApi" autocomplete="off">
           <div class="modal-body p-4 small">
             <p class="text-muted mb-3">
-              Ingrese la URL de implementación de la aplicación web del servicio backend (Google Apps Script).
+              Ingrese la URL de implementación de la aplicación web de Google Apps Script (terminada en <code>/exec</code>).
             </p>
             <div class="mb-3">
               <label for="inputGasApiUrl" class="form-label fw-semibold">URL del Servicio Web <span class="text-danger">*</span></label>
@@ -1041,7 +1041,7 @@
           </div>
           <div class="modal-footer bg-light justify-content-between">
             <button type="button" class="btn btn-sm btn-outline-primary" data-action="test-api">
-              <i class="bi bi-wifi me-1"></i>Verificar Enlace
+              <i class="bi bi-wifi me-1"></i>Verificar Conexión con Google Sheets
             </button>
             <div class="d-flex gap-2">
               <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
@@ -1067,9 +1067,10 @@
     "use strict";
 
     /* ==========================================================================
-       1. CONFIGURACIÓN DE SERVICIO Y CONSTANTES DE SEGURIDAD
+       1. CONFIGURACIÓN DE CONEXIÓN CON GOOGLE APPS SCRIPT
+       Pegue aquí su URL de implementación (/exec) para que quede fija en GitHub Pages
        ========================================================================== */
-    const DEFAULT_SERVICE_URL = "https://script.google.com/macros/s/AKfycbzXCpwau9OSK0z7UdkPVIMN2S4pzXCNsveT11rOr_hjfwgB9KYk5u9RlpUkTqDTmN0b/exec";
+    const DEFAULT_SERVICE_URL = "https://script.google.com/macros/s/AKfycbwR2D0P4674Vi_iUNSDWcNa_WSju0Je4wUAtdb81iiSKml8UxSWJ4WOjzTfBP_jblai/exec";
     const SERVICE_URL_KEY = "sgr_inei_service_endpoint_v1";
     const LEGACY_SERVICE_URL_KEY = "sgr_inei_gas_api_url_v1";
     const AUTH_SESSION_KEY = "sgr_inei_session_v1";
@@ -1083,7 +1084,7 @@
       const stored = (localStorage.getItem(SERVICE_URL_KEY) || localStorage.getItem(LEGACY_SERVICE_URL_KEY) || "").trim();
       if (stored) return stored;
       if (DEFAULT_SERVICE_URL && DEFAULT_SERVICE_URL.indexOf("PEGA_AQUI") === -1) {
-        return DEFAULT_SERVICE_URL;
+        return DEFAULT_SERVICE_URL.trim();
       }
       return "";
     }
@@ -1198,7 +1199,7 @@
       pendingFiles: []
     };
 
-    function setLoader(visible, title = "Procesando solicitud...", subtitle = "Sincronizando con el servidor institucional") {
+    function setLoader(visible, title = "Procesando solicitud...", subtitle = "Sincronizando con Google Sheets y Drive") {
       const overlay = document.getElementById("cloudLoaderOverlay");
       if (!overlay) return;
       document.getElementById("cloudLoaderTitle").textContent = title;
@@ -1228,7 +1229,7 @@
         try {
           data = JSON.parse(rawText);
         } catch (parseErr) {
-          throw new Error("El servicio no devolvió una respuesta JSON válida. Verifique que publicó una Nueva versión en Google Apps Script.");
+          throw new Error("El servicio no devolvió JSON válido. Verifique que implementó una Nueva versión en Google Apps Script.");
         }
         if (data.unauthorized) {
           handleSessionExpired();
@@ -1244,7 +1245,7 @@
       const url = getServiceUrl();
       if (!hasValidServiceUrl() || !appState.token) return;
 
-      setLoader(true, "Actualizando registros...", "Consultando base de datos institucional");
+      setLoader(true, "Actualizando registros...", "Consultando Google Sheets");
       try {
         const query = `${url}?action=getAll&token=${encodeURIComponent(appState.token)}`;
         const response = await fetch(query, { method: "GET", redirect: "follow" });
@@ -1260,7 +1261,7 @@
         applyDatabaseSnapshot(result.data);
         renderAllModules();
         if (showNotification) {
-          UiOverlay.toast("Información actualizada correctamente.", "success");
+          UiOverlay.toast("Información actualizada desde Google Sheets.", "success");
         }
       } catch (err) {
         UiOverlay.toast("Error de comunicación: " + err.message, "danger");
@@ -2298,19 +2299,19 @@
         const fb = document.getElementById("apiTestFeedback");
         if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(rawUrl)) {
           fb.className = "alert alert-warning py-2 px-3 small mb-0";
-          fb.textContent = "Ingrese una URL válida de implementación de Google Apps Script.";
+          fb.textContent = "Ingrese una URL válida de implementación de Google Apps Script (terminada en /exec).";
           fb.classList.remove("d-none");
           return;
         }
         fb.className = "alert alert-info py-2 px-3 small mb-0";
-        fb.textContent = "Verificando disponibilidad del servicio...";
+        fb.textContent = "Verificando conexión con Google Apps Script y Google Sheets...";
         fb.classList.remove("d-none");
         try {
           const r = await fetch(`${rawUrl}?action=ping`, { method: "GET", redirect: "follow" });
           const j = await r.json();
           if (j.ok) {
             fb.className = "alert alert-success py-2 px-3 small mb-0";
-            fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Servicio operativo (${escapeHtml(j.timestamp)}).`;
+            fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Conexión exitosa con Google Sheets: <strong>${escapeHtml(j.spreadsheetName || "BD_SGR_INEI_2026")}</strong> (${escapeHtml(j.timestamp)}).`;
           } else {
             fb.className = "alert alert-danger py-2 px-3 small mb-0";
             fb.textContent = j.error || "Respuesta no válida del servicio.";
