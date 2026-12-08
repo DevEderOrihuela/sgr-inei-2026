@@ -2673,7 +2673,10 @@
         </div>
       `;
 
-      container.innerHTML = restartAlertHtml + step1Html + step2Html + step3Html + actaCardHtml;
+      const container = document.getElementById("validationChainContainer");
+      if (container) {
+        container.innerHTML = restartAlertHtml + step1Html + step2Html + step3Html + actaCardHtml;
+      }
 
       document.getElementById("valHistoryCount").textContent = `${historial.length} evento(s)`;
       const histContainer = document.getElementById("valHistoryContainer");
