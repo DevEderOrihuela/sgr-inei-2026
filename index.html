@@ -337,7 +337,7 @@
       <div class="p-4">
         <div id="serviceUnconfiguredBanner" class="alert alert-warning py-2 px-3 small d-none" role="alert">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
-          Servicio temporalmente no disponible. Contacte al administrador del sistema.
+          Servicio backend pendiente de enlace. Configure la URL de Google Apps Script en el código fuente antes de desplegar.
         </div>
 
         <div id="loginErrorAlert" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
@@ -383,7 +383,7 @@
           </div>
 
           <div class="d-grid">
-            <button type="submit" class="btn btn-inei py-2 fw-semibold">
+            <button type="submit" id="btnLoginSubmit" class="btn btn-inei py-2 fw-semibold">
               <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión
             </button>
           </div>
@@ -434,11 +434,11 @@
               <i class="bi bi-arrow-repeat me-1"></i>Actualizar
             </button>
 
-            <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalCambiarPassword" title="Cambiar contraseña">
+            <button type="button" class="btn btn-sm btn-outline-light" data-action="open-modal" data-modal-target="#modalCambiarPassword" title="Cambiar contraseña">
               <i class="bi bi-key me-1"></i>Clave
             </button>
 
-            <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalMatrizPermisos" title="Ver permisos del rol">
+            <button type="button" class="btn btn-sm btn-outline-light" data-action="open-modal" data-modal-target="#modalMatrizPermisos" title="Ver permisos del rol">
               <i class="bi bi-shield-check me-1"></i>Permisos
             </button>
 
@@ -796,7 +796,7 @@
             <h5 class="modal-title fw-bold h6 mb-0">
               <i class="bi bi-key-fill me-2"></i>Actualizar Contraseña de Acceso
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            <button type="button" class="btn-close" data-action="close-modal" aria-label="Cerrar"></button>
           </div>
           <form id="formCambiarPassword" autocomplete="off">
             <div class="modal-body p-4 small">
@@ -815,7 +815,7 @@
               </div>
             </div>
             <div class="modal-footer bg-light">
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="close-modal">Cancelar</button>
               <button type="submit" class="btn btn-sm btn-inei px-3">Guardar Contraseña</button>
             </div>
           </form>
@@ -833,7 +833,7 @@
             <h5 class="modal-title fw-bold h6 mb-0" id="modalRechazoTitle">
               <i class="bi bi-x-octagon-fill me-2"></i>Rechazar Validación
             </h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            <button type="button" class="btn-close btn-close-white" data-action="close-modal" aria-label="Cerrar"></button>
           </div>
 
           <form id="formRechazoValidacion" novalidate>
@@ -853,7 +853,7 @@
             </div>
 
             <div class="modal-footer bg-light">
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="close-modal">Cancelar</button>
               <button type="submit" class="btn btn-sm btn-danger px-3 fw-semibold">
                 <i class="bi bi-x-circle me-1"></i>Confirmar Rechazo
               </button>
@@ -873,7 +873,7 @@
             <h5 class="modal-title fw-bold h6 mb-0">
               <i class="bi bi-file-earmark-plus me-2"></i>Registrar Nuevo Requerimiento
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            <button type="button" class="btn-close" data-action="close-modal" aria-label="Cerrar"></button>
           </div>
 
           <form id="formNuevoReq" novalidate>
@@ -918,7 +918,7 @@
             </div>
 
             <div class="modal-footer bg-light">
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="close-modal">Cancelar</button>
               <button type="submit" class="btn btn-sm btn-inei px-4">
                 <i class="bi bi-save me-1"></i>Confirmar Registro
               </button>
@@ -938,13 +938,13 @@
             <h5 class="modal-title fw-bold h6 mb-0" id="previewModalTitle">
               <i class="bi bi-eye me-2"></i>Vista Previa de Archivo
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            <button type="button" class="btn-close" data-action="close-modal" aria-label="Cerrar"></button>
           </div>
           <div class="modal-body p-3 p-md-4 bg-light" id="previewModalBody"></div>
           <div class="modal-footer bg-white justify-content-between">
             <span class="small text-muted" id="previewModalMeta"></span>
             <div class="d-flex gap-2">
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="close-modal">Cerrar</button>
               <button type="button" class="btn btn-sm btn-inei" id="previewModalDownloadBtn">
                 <i class="bi bi-download me-1"></i>Descargar Archivo
               </button>
@@ -964,7 +964,7 @@
             <h5 class="modal-title fw-bold h6 mb-0">
               <i class="bi bi-shield-check me-2"></i>Matriz de Permisos por Rol Institucional
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            <button type="button" class="btn-close" data-action="close-modal" aria-label="Cerrar"></button>
           </div>
           <div class="modal-body p-3 p-md-4">
             <div class="table-responsive">
@@ -1004,7 +1004,7 @@
     <div id="appToast" class="toast align-items-center border-0 shadow-lg text-white bg-primary" role="alert" aria-live="assertive" aria-atomic="true">
       <div class="d-flex">
         <div class="toast-body small fw-medium" id="appToastBody"></div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-action="close-toast" aria-label="Cerrar"></button>
       </div>
     </div>
   </div>
@@ -1120,7 +1120,14 @@
         }, 3800);
       }
 
-      return { Modal: ModalController, Tab: TabController, toast: showToast };
+      function hideToast() {
+        const toastEl = document.getElementById("appToast");
+        if (!toastEl) return;
+        toastEl.classList.remove("show");
+        toastEl.style.display = "none";
+      }
+
+      return { Modal: ModalController, Tab: TabController, toast: showToast, hideToast };
     })();
 
     /* ==========================================================================
@@ -1152,7 +1159,7 @@
     async function apiPost(payload, loaderTitle = "Guardando información...") {
       const url = getServiceUrl();
       if (!hasValidServiceUrl()) {
-        throw new Error("El enlace del servicio backend no está configurado.");
+        throw new Error("El enlace del servicio backend (DEFAULT_SERVICE_URL) aún no ha sido configurado en index.html.");
       }
       setLoader(true, loaderTitle);
       try {
@@ -1285,7 +1292,388 @@
     };
 
     function applyRoleUiPermissions() {
-// ... existing code ... -->
+      if (!appState.user) return;
+      document.getElementById("headerUserName").textContent = appState.user.nombre;
+      document.getElementById("headerUserRole").textContent = appState.user.perfilNombre;
+      document.getElementById("roleContextText").innerHTML =
+        `<i class="bi bi-person-badge me-1 text-primary"></i><strong>${escapeHtml(appState.user.perfilNombre)}:</strong> ${escapeHtml(appState.user.descripcionRol || "")}`;
+
+      const btnNew = document.getElementById("btnNuevoRequerimiento");
+      if (btnNew) {
+        btnNew.disabled = !Permissions.canRegistrarReq();
+        btnNew.title = Permissions.canRegistrarReq()
+          ? "Registrar nuevo requerimiento"
+          : "Disponible para Área Usuaria (AU) o Especialista de Calidad (EC)";
+      }
+
+      const btnEstado = document.getElementById("btnGuardarEstado");
+      const selEstado = document.getElementById("segNuevoEstadoSelect");
+      if (btnEstado && selEstado) {
+        btnEstado.disabled = !Permissions.canActualizarEstado();
+        selEstado.disabled = !Permissions.canActualizarEstado();
+      }
+
+      const btnObs = document.getElementById("btnGuardarObs");
+      const txtObs = document.getElementById("obsDescripcionInput");
+      if (btnObs && txtObs) {
+        btnObs.disabled = !Permissions.canRegistrarObs();
+        txtObs.disabled = !Permissions.canRegistrarObs();
+        txtObs.placeholder = Permissions.canRegistrarObs()
+          ? "Describa la observación detectada durante la revisión funcional..."
+          : "Solo el Especialista de Control de Calidad (EC) registra observaciones.";
+      }
+
+      const btnFile = document.getElementById("btnSubirArchivo");
+      if (btnFile) {
+        btnFile.disabled = !Permissions.canSubirArchivos();
+      }
+    }
+
+    /* ==========================================================================
+       5. AUTENTICACIÓN (LOGIN / LOGOUT / CAMBIO DE CONTRASEÑA)
+       ========================================================================== */
+    async function handleLoginSubmit(event) {
+      if (event) event.preventDefault();
+
+      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassInput").value;
+      const errorBox = document.getElementById("loginErrorAlert");
+      const submitBtn = document.getElementById("btnLoginSubmit");
+
+      errorBox.classList.add("d-none");
+      errorBox.textContent = "";
+
+      if (!hasValidServiceUrl()) {
+        errorBox.textContent = "No se ha configurado la URL de despliegue de Google Apps Script en DEFAULT_SERVICE_URL.";
+        errorBox.classList.remove("d-none");
+        return;
+      }
+
+      if (!email || !password) {
+        errorBox.textContent = "Ingrese su correo institucional y contraseña.";
+        errorBox.classList.remove("d-none");
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Validando credenciales...`;
+      }
+
+      try {
+        const res = await apiPost(
+          { action: "login", email: email, password: password },
+          "Verificando credenciales..."
+        );
+
+        if (!res.ok) {
+          errorBox.textContent = res.error || "Credenciales inválidas.";
+          errorBox.classList.remove("d-none");
+          return;
+        }
+
+        appState.token = res.token;
+        appState.user = res.user;
+        persistSession();
+        applyDatabaseSnapshot(res.data);
+
+        document.getElementById("loginPassInput").value = "";
+        document.getElementById("loginScreen").classList.add("d-none");
+        document.getElementById("appWrapper").classList.remove("d-none");
+
+        applyRoleUiPermissions();
+        renderAllModules();
+        UiOverlay.toast(`Bienvenido(a), ${appState.user.nombre}.`, "success");
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove("d-none");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión`;
+        }
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        if (appState.token) {
+          await apiPost({ action: "logout" }, "Cerrando sesión...");
+        }
+      } catch (err) {
+        console.warn("Aviso al cerrar sesión:", err.message);
+      }
+      appState.token = "";
+      appState.user = null;
+      persistSession();
+
+      document.getElementById("appWrapper").classList.add("d-none");
+      document.getElementById("loginScreen").classList.remove("d-none");
+      document.getElementById("loginErrorAlert").classList.add("d-none");
+      UiOverlay.toast("Sesión finalizada correctamente.", "secondary");
+    }
+
+    async function handlePasswordChangeSubmit(event) {
+      event.preventDefault();
+      const actual = document.getElementById("inputPassActual").value;
+      const nueva = document.getElementById("inputPassNueva").value;
+      const confirm = document.getElementById("inputPassConfirm").value;
+      const errorBox = document.getElementById("passChangeError");
+      errorBox.classList.add("d-none");
+
+      if (nueva !== confirm) {
+        errorBox.textContent = "La confirmación no coincide con la nueva contraseña.";
+        errorBox.classList.remove("d-none");
+        return;
+      }
+
+      try {
+        const res = await apiPost(
+          { action: "cambiarPassword", passwordActual: actual, passwordNueva: nueva },
+          "Actualizando contraseña..."
+        );
+        if (!res.ok) {
+          errorBox.textContent = res.error || "No se pudo actualizar la contraseña.";
+          errorBox.classList.remove("d-none");
+          return;
+        }
+        document.getElementById("formCambiarPassword").reset();
+        UiOverlay.Modal.getInstance("#modalCambiarPassword").hide();
+        UiOverlay.toast("Contraseña actualizada correctamente.", "success");
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove("d-none");
+      }
+    }
+
+    /* ==========================================================================
+       6. UTILIDADES DE FORMATO Y RENDERIZADO
+       ========================================================================== */
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getStatusBadgeHtml(status) {
+      const map = {
+        "Registrado": "bg-secondary-subtle text-secondary border border-secondary-subtle",
+        "En análisis y precisión": "bg-info-subtle text-info-emphasis border border-info-subtle",
+        "Coordinado con OTIN": "bg-primary-subtle text-primary border border-primary-subtle",
+        "En revisión funcional": "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+        "Con observaciones": "bg-danger-subtle text-danger border border-danger-subtle",
+        "Implementado para visto bueno": "bg-teal-subtle text-dark border border-success-subtle",
+        "Con conformidad": "bg-success-subtle text-success border border-success-subtle"
+      };
+      const cls = map[status] || "bg-light text-dark border";
+      return `<span class="badge badge-pill-status ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes < 1024) return (bytes || 0) + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function populateMasterSelectors() {
+      const filterEstado = document.getElementById("filterReqEstado");
+      const currentFilter = filterEstado.value;
+      filterEstado.innerHTML = `<option value="">Todos los estados</option>` +
+        appState.estados.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      filterEstado.value = currentFilter;
+
+      const segNuevo = document.getElementById("segNuevoEstadoSelect");
+      segNuevo.innerHTML = appState.estados.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      const modalArea = document.getElementById("modalReqArea");
+      modalArea.innerHTML = `<option value="">Seleccione área solicitante...</option>` +
+        appState.areas.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+    }
+
+    function syncRequirementSelectors() {
+      const reqs = appState.requerimientos;
+      if (reqs.length > 0 && !reqs.some((r) => r.codigo === appState.selectedReqCode)) {
+        appState.selectedReqCode = reqs[0].codigo;
+      }
+      if (reqs.length === 0) {
+        appState.selectedReqCode = "";
+      }
+
+      const optionsHtml = reqs
+        .map((r) => `<option value="${escapeHtml(r.codigo)}">${escapeHtml(r.codigo)} · ${escapeHtml(r.area)} [${escapeHtml(r.estado_actual)}]</option>`)
+        .join("");
+
+      const segSel = document.getElementById("segReqSelector");
+      const valSel = document.getElementById("valReqSelector");
+      const fileSel = document.getElementById("fileReqSelect");
+      const filterFiles = document.getElementById("filterFilesByReq");
+
+      if (segSel) {
+        segSel.innerHTML = optionsHtml;
+        if (appState.selectedReqCode) segSel.value = appState.selectedReqCode;
+      }
+      if (valSel) {
+        valSel.innerHTML = optionsHtml;
+        if (appState.selectedReqCode) valSel.value = appState.selectedReqCode;
+      }
+      if (fileSel) {
+        fileSel.innerHTML = reqs.length > 0
+          ? optionsHtml
+          : `<option value="">No hay requerimientos registrados</option>`;
+        if (appState.selectedReqCode) fileSel.value = appState.selectedReqCode;
+      }
+      if (filterFiles) {
+        const prev = filterFiles.value;
+        filterFiles.innerHTML = `<option value="">Todos los requerimientos</option>` +
+          reqs.map((r) => `<option value="${escapeHtml(r.codigo)}">${escapeHtml(r.codigo)} (${escapeHtml(r.area)})</option>`).join("");
+        filterFiles.value = prev;
+      }
+    }
+
+    function renderAllModules() {
+      syncRequirementSelectors();
+      renderKpis();
+      renderRegistroTable();
+      renderSeguimientoModule();
+      renderArchivosModule();
+      renderValidacionModule();
+    }
+
+    function getValidationStateForReq(codigoReq) {
+      const all = appState.eventos_validacion.filter((e) => e.codigo_req === codigoReq);
+      let lastRejectionIdx = -1;
+      for (let i = all.length - 1; i >= 0; i--) {
+        if (all[i].tipo === "Visto bueno rechazado" || all[i].tipo === "Conformidad rechazada") {
+          lastRejectionIdx = i;
+          break;
+        }
+      }
+
+      const lastRejection = lastRejectionIdx >= 0 ? all[lastRejectionIdx] : null;
+      const activeCycle = lastRejectionIdx >= 0 ? all.slice(lastRejectionIdx + 1) : all;
+
+      const vb = activeCycle.find((e) => e.tipo === "Visto bueno") || null;
+      const derivacion = vb
+        ? activeCycle.find((e) => e.tipo === "Derivación del visto bueno" && e.id_evento_previo === vb.id_evento) || null
+        : null;
+      const conformidad = derivacion
+        ? activeCycle.find((e) => e.tipo === "Conformidad" && e.id_evento_previo === derivacion.id_evento) || null
+        : null;
+
+      return { vb, derivacion, conformidad, lastRejection, historial: all };
+    }
+
+    function renderKpis() {
+      const total = appState.requerimientos.length;
+      const obsSinSubsanar = appState.observaciones.filter(
+        (o) => !appState.subsanaciones.some((s) => s.id_observacion === o.id_observacion)
+      ).length;
+      const conVB = appState.requerimientos.filter((r) => Boolean(getValidationStateForReq(r.codigo).vb)).length;
+      const conConformidad = appState.requerimientos.filter((r) => Boolean(getValidationStateForReq(r.codigo).conformidad)).length;
+
+      document.getElementById("badgeTotalReq").textContent = total;
+      document.getElementById("badgeOpenObs").textContent = obsSinSubsanar;
+      document.getElementById("badgeTotalFiles").textContent = appState.archivos.length;
+
+      document.getElementById("kpiRow").innerHTML = `
+        <div class="col-6 col-xl-3">
+          <div class="kpi-box kpi-navy">
+            <div class="text-muted small fw-semibold">Total Requerimientos</div>
+            <div class="h3 fw-bold mb-0 mt-1" style="color: var(--inei-navy-dark);">${total}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-box kpi-warning">
+            <div class="text-muted small fw-semibold">Observaciones por Subsanar</div>
+            <div class="h3 fw-bold mb-0 mt-1 text-danger">${obsSinSubsanar}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-box">
+            <div class="text-muted small fw-semibold">Con Visto Bueno (AU)</div>
+            <div class="h3 fw-bold mb-0 mt-1 text-primary">${conVB}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-box kpi-success">
+            <div class="text-muted small fw-semibold">Con Conformidad Final (RP)</div>
+            <div class="h3 fw-bold mb-0 mt-1 text-success">${conConformidad}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       7. MÓDULO 1: REGISTRO Y CONSULTA
+       ========================================================================== */
+    function renderRegistroTable() {
+      const q = document.getElementById("filterReqCodigo").value.trim().toLowerCase();
+      const est = document.getElementById("filterReqEstado").value;
+
+      const filtered = appState.requerimientos.filter((r) => {
+        const matchText =
+          !q ||
+          String(r.codigo).toLowerCase().includes(q) ||
+          String(r.descripcion).toLowerCase().includes(q) ||
+          String(r.area).toLowerCase().includes(q);
+        const matchEst = !est || r.estado_actual === est;
+        return matchText && matchEst;
+      });
+
+      const tbody = document.getElementById("reqTableBody");
+      const emptyBox = document.getElementById("emptyReqMessage");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyBox.classList.remove("d-none");
+        return;
+      }
+
+      emptyBox.classList.add("d-none");
+      tbody.innerHTML = filtered
+        .map((req) => {
+          const val = getValidationStateForReq(req.codigo);
+          const filesCount = appState.archivos.filter((a) => a.codigo_req === req.codigo).length;
+
+          let valBadge = `<span class="badge bg-light text-muted border">Sin visto bueno</span>`;
+          if (val.conformidad) {
+            valBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-patch-check-fill me-1"></i>Conformidad emitida</span>`;
+          } else if (val.derivacion) {
+            valBadge = `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">VB derivado a RP</span>`;
+          } else if (val.vb) {
+            valBadge = `<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">VB otorgado por AU</span>`;
+          } else if (val.lastRejection) {
+            valBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-arrow-counterclockwise me-1"></i>Reiniciado por rechazo</span>`;
+          }
+
+          return `
+            <tr>
+              <td><span class="code-tag">${escapeHtml(req.codigo)}</span></td>
+              <td class="small fw-semibold">${escapeHtml(req.area)}</td>
+              <td style="max-width: 340px;">
+                <div class="small text-dark">${escapeHtml(req.descripcion)}</div>
+                <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                  <i class="bi bi-calendar3 me-1"></i>${escapeHtml(req.fecha_registro)}
+                  ${filesCount > 0 ? `<span class="ms-2 text-primary fw-semibold"><i class="bi bi-paperclip"></i>${filesCount} archivo(s)</span>` : ""}
+                </div>
+              </td>
+              <td class="small">
+                <div class="fw-medium">${escapeHtml(req.registro_por)}</div>
+                <span class="badge bg-light text-dark border" style="font-size:0.68rem;">${escapeHtml(req.perfil_registro)}</span>
+              </td>
+              <td>${getStatusBadgeHtml(req.estado_actual)}</td>
+              <td>${valBadge}</td>
+              <td class="text-end text-nowrap">
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-primary" title="Seguimiento y observaciones" data-action="nav-req" data-tab="tab-seguimiento" data-req="${escapeHtml(req.codigo)}">
+                    <i class="bi bi-arrow-repeat"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" title="Carpeta de archivos" data-action="nav-req" data-tab="tab-archivos" data-req="${escapeHtml(req.codigo)}">
+                    <i class="bi bi-folder2-open"></i>
+                  </button>
                   <button type="button" class="btn btn-outline-success" title="Flujo de validación" data-action="nav-req" data-tab="tab-validacion" data-req="${escapeHtml(req.codigo)}">
                     <i class="bi bi-check2-all"></i>
                   </button>
@@ -1303,62 +1691,383 @@
         })
         .join("");
     }
-// ... existing code ... -->
-                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" ${!Permissions.canDarConformidad() ? "disabled" : ""} data-action="open-reject" data-reject-tipo="CONFORMIDAD" data-req="${escapeHtml(req.codigo)}">
-                      <i class="bi bi-x-circle me-1"></i>Rechazar Conformidad (RP)
-                    </button>
-                    ${!Permissions.canDarConformidad() ? `<small class="text-muted mt-1"><i class="bi bi-lock me-1"></i>Acción exclusiva del Responsable del Proyecto (RP).</small>` : ""}
-                  </div>
-                `
-            }
+
+    function openNewRequirementModal() {
+      if (!Permissions.canRegistrarReq()) {
+        UiOverlay.toast("Su rol no tiene permiso para registrar requerimientos.", "warning");
+        return;
+      }
+      document.getElementById("formNuevoReq").reset();
+      document.getElementById("nuevoReqErrorBox").classList.add("d-none");
+      document.getElementById("modalReqAutor").value = `${appState.user.nombre} (${appState.user.perfil})`;
+      UiOverlay.Modal.getInstance("#modalNuevoReq").show();
+    }
+
+    async function handleCreateRequirement(event) {
+      event.preventDefault();
+      if (!Permissions.canRegistrarReq()) return;
+
+      const area = document.getElementById("modalReqArea").value.trim();
+      const descripcion = document.getElementById("modalReqDescripcion").value.trim();
+      const errorBox = document.getElementById("nuevoReqErrorBox");
+
+      if (!area || !descripcion) {
+        errorBox.textContent = "Complete los campos obligatorios: Área de Origen y Descripción de la Solicitud.";
+        errorBox.classList.remove("d-none");
+        return;
+      }
+      errorBox.classList.add("d-none");
+
+      const fileInput = document.getElementById("modalReqFiles");
+      let encodedFiles = [];
+      try {
+        encodedFiles = await encodeFilesListToBase64(Array.from(fileInput.files || []));
+      } catch (fileErr) {
+        errorBox.textContent = fileErr.message;
+        errorBox.classList.remove("d-none");
+        return;
+      }
+
+      try {
+        const res = await apiPost(
+          {
+            action: "crearRequerimiento",
+            area: area,
+            descripcion: descripcion,
+            archivos: encodedFiles
+          },
+          "Registrando requerimiento y creando carpeta en Drive..."
+        );
+
+        if (!res.ok) {
+          errorBox.textContent = res.error || "No se pudo registrar el requerimiento.";
+          errorBox.classList.remove("d-none");
+          return;
+        }
+
+        applyDatabaseSnapshot(res.data);
+        appState.selectedReqCode = res.codigo;
+        UiOverlay.Modal.getInstance("#modalNuevoReq").hide();
+        renderAllModules();
+        UiOverlay.toast(`Requerimiento ${res.codigo} registrado con carpeta dedicada en Google Drive.`, "success");
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove("d-none");
+      }
+    }
+
+    /* ==========================================================================
+       8. MÓDULO 2: SEGUIMIENTO, OBSERVACIONES Y SUBSANACIÓN
+       ========================================================================== */
+    function renderSeguimientoModule() {
+      const hasReqs = appState.requerimientos.length > 0;
+      document.getElementById("segNoReqAlert").classList.toggle("d-none", hasReqs);
+      document.getElementById("segWorkspace").classList.toggle("d-none", !hasReqs);
+      if (!hasReqs) return;
+
+      const req = appState.requerimientos.find((r) => r.codigo === appState.selectedReqCode) || appState.requerimientos[0];
+      appState.selectedReqCode = req.codigo;
+
+      document.getElementById("segReqSummaryCard").innerHTML = `
+        <div class="bg-light border rounded-3 p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <div>
+              <span class="code-tag me-2">${escapeHtml(req.codigo)}</span>
+              <span class="small fw-bold text-dark">${escapeHtml(req.area)}</span>
+            </div>
+            <div>${getStatusBadgeHtml(req.estado_actual)}</div>
+          </div>
+          <p class="small text-secondary mb-1">${escapeHtml(req.descripcion)}</p>
+          <div class="d-flex flex-wrap justify-content-between align-items-center text-muted" style="font-size: 0.74rem;">
+            <span>Registrado por: <strong>${escapeHtml(req.registro_por)} (${escapeHtml(req.perfil_registro)})</strong> · ${escapeHtml(req.fecha_registro)}</span>
+            ${req.drive_folder_url ? `<a href="${escapeHtml(req.drive_folder_url)}" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold"><i class="bi bi-folder2-open me-1"></i>Abrir carpeta Drive</a>` : ""}
           </div>
         </div>
       `;
 
-      const canDownloadActa = Boolean(conformidad) && Permissions.canDescargarActaImplementacion();
-      const actaHelperText = !conformidad
-        ? `<small class="text-muted d-block mt-1"><i class="bi bi-hourglass-split me-1"></i>Se habilitará una vez otorgada la Conformidad por el Responsable del Proyecto (RP).</small>`
-        : !Permissions.canDescargarActaImplementacion()
-        ? `<small class="text-muted d-block mt-1"><i class="bi bi-lock me-1"></i>Botón habilitado exclusivamente para el Especialista de Control de Calidad (EC).</small>`
-        : `<small class="text-success d-block mt-1"><i class="bi bi-check-circle-fill me-1"></i>Conformidad emitida. Documento disponible para descarga en formato Word (.doc).</small>`;
+      document.getElementById("segEstadoPrevioInput").value = req.estado_actual;
+      const nextAlternative = appState.estados.find((s) => s !== req.estado_actual);
+      if (nextAlternative) {
+        document.getElementById("segNuevoEstadoSelect").value = nextAlternative;
+      }
 
-      const actaCardHtml = `
-        <div class="col-12">
-          <div class="validation-step-card ${canDownloadActa ? "completed" : ""}">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-              <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                  <span class="badge bg-primary">Documento Oficial</span>
-                  <span class="badge bg-dark">Rol Autorizado: Especialista de Control de Calidad (EC)</span>
+      const history = appState.cambios_estado.filter((c) => c.codigo_req === req.codigo);
+      document.getElementById("segHistoryCount").textContent = `${history.length} registro(s)`;
+
+      const timelineEl = document.getElementById("segTimelineContainer");
+      if (history.length === 0) {
+        timelineEl.innerHTML = `<div class="small text-muted">Sin movimientos de estado registrados.</div>`;
+      } else {
+        timelineEl.innerHTML = history
+          .slice()
+          .reverse()
+          .map(
+            (item, idx) => `
+              <div class="timeline-entry ${idx === 0 ? "latest" : ""}">
+                <span class="timeline-marker"></span>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="badge bg-white text-dark border font-mono" style="font-size:0.7rem;">${escapeHtml(item.id_cambio)}</span>
+                  <span class="text-muted" style="font-size:0.72rem;">${escapeHtml(item.fecha)}</span>
                 </div>
-                <h4 class="h6 fw-bold mb-1" style="color: var(--inei-navy-dark);">
-                  <i class="bi bi-file-earmark-word-fill me-1 text-primary"></i>Acta de Implementación del Requerimiento
-                </h4>
-                <p class="small text-muted mb-0">
-                  Genera el documento formal en formato Word con la trazabilidad del requerimiento, observaciones subsanadas, sustentos y cadena de aprobación.
-                </p>
-                ${actaHelperText}
+                <div class="small fw-semibold">
+                  <span class="text-muted">${escapeHtml(item.estado_previo)}</span>
+                  <i class="bi bi-arrow-right mx-1 text-primary"></i>
+                  <span class="text-dark">${escapeHtml(item.estado_nuevo)}</span>
+                </div>
+                <div class="text-muted mt-1" style="font-size:0.73rem;">
+                  <i class="bi bi-person me-1"></i>${escapeHtml(item.autor)}
+                </div>
               </div>
-              <div class="ms-md-auto">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-primary px-3 py-2 fw-semibold"
-                  ${!canDownloadActa ? "disabled" : ""}
-                  data-action="download-acta-word"
-                  data-req="${escapeHtml(req.codigo)}"
-                >
-                  <i class="bi bi-file-earmark-word me-1"></i>Descargar Acta de Implementación (.doc)
+            `
+          )
+          .join("");
+      }
+
+      const obsList = appState.observaciones.filter((o) => o.codigo_req === req.codigo);
+      document.getElementById("obsReqCountBadge").textContent = `${obsList.length} obs.`;
+
+      const obsContainer = document.getElementById("obsListContainer");
+      if (obsList.length === 0) {
+        obsContainer.innerHTML = `
+          <div class="text-center py-4 text-muted small">
+            <i class="bi bi-check2-circle fs-3 d-block mb-1 text-success"></i>
+            Este requerimiento no registra observaciones pendientes ni históricas.
+          </div>
+        `;
+      } else {
+        obsContainer.innerHTML = obsList
+          .slice()
+          .reverse()
+          .map((obs) => {
+            const subs = appState.subsanaciones.filter((s) => s.id_observacion === obs.id_observacion);
+            const hasSub = subs.length > 0;
+            const subsHtml = subs
+              .map(
+                (s) => `
+                  <div class="bg-success-subtle border border-success-subtle rounded-2 p-2 mt-2 small">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-bold text-success"><i class="bi bi-reply-fill me-1"></i>Subsanación (${escapeHtml(s.id_subsanacion)})</span>
+                      <span class="text-muted" style="font-size:0.71rem;">${escapeHtml(s.fecha)}</span>
+                    </div>
+                    <div class="text-dark">${escapeHtml(s.respuesta)}</div>
+                    <div class="text-muted mt-1" style="font-size:0.71rem;">Atendido por: ${escapeHtml(s.autor)}</div>
+                  </div>
+                `
+              )
+              .join("");
+
+            const subFormHtml = Permissions.canSubsanarObs()
+              ? `
+                <div class="mt-2 pt-2 border-top d-flex gap-2">
+                  <input type="text" class="form-control form-control-sm" id="subInput_${escapeHtml(obs.id_observacion)}" placeholder="Registrar respuesta o subsanación vinculada..." />
+                  <button type="button" class="btn btn-sm btn-outline-success text-nowrap fw-semibold" data-action="submit-subsanacion" data-obs-id="${escapeHtml(obs.id_observacion)}">
+                    <i class="bi bi-check2 me-1"></i>Subsanar
+                  </button>
+                </div>
+              `
+              : "";
+
+            return `
+              <div class="border rounded-3 p-3 ${hasSub ? "bg-white" : "bg-danger-subtle bg-opacity-10 border-danger-subtle"}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                  <div>
+                    <span class="code-tag me-1">${escapeHtml(obs.id_observacion)}</span>
+                    <span class="badge ${hasSub ? "bg-success" : "bg-danger"}">${hasSub ? "Con subsanación" : "Pendiente de subsanar"}</span>
+                  </div>
+                  <span class="text-muted" style="font-size:0.73rem;">${escapeHtml(obs.fecha)}</span>
+                </div>
+                <p class="small text-dark mb-1 mt-2">${escapeHtml(obs.descripcion)}</p>
+                <div class="text-muted" style="font-size:0.72rem;">Registrada por: ${escapeHtml(obs.autor)}</div>
+                ${subsHtml}
+                ${subFormHtml}
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    async function handleUpdateStatusSubmit(event) {
+      event.preventDefault();
+      if (!Permissions.canActualizarEstado()) return;
+
+      const nuevoEstado = document.getElementById("segNuevoEstadoSelect").value;
+      try {
+        const res = await apiPost(
+          { action: "actualizarEstado", codigo_req: appState.selectedReqCode, nuevo_estado: nuevoEstado },
+          "Actualizando estado del requerimiento..."
+        );
+        if (!res.ok) {
+          UiOverlay.toast(res.error || "No se pudo actualizar el estado.", "warning");
+          return;
+        }
+        applyDatabaseSnapshot(res.data);
+        renderAllModules();
+        UiOverlay.toast(`Estado actualizado a "${nuevoEstado}".`, "success");
+      } catch (err) {
+        UiOverlay.toast(err.message, "danger");
+      }
+    }
+
+    async function handleCreateObservationSubmit(event) {
+      event.preventDefault();
+      if (!Permissions.canRegistrarObs()) return;
+
+      const desc = document.getElementById("obsDescripcionInput").value.trim();
+      if (!desc) {
+        UiOverlay.toast("Ingrese la descripción de la observación.", "warning");
+        return;
+      }
+
+      try {
+        const res = await apiPost(
+          { action: "registrarObservacion", codigo_req: appState.selectedReqCode, descripcion: desc },
+          "Registrando observación..."
+        );
+        if (!res.ok) {
+          UiOverlay.toast(res.error || "No se pudo registrar la observación.", "danger");
+          return;
+        }
+        document.getElementById("obsDescripcionInput").value = "";
+        applyDatabaseSnapshot(res.data);
+        renderAllModules();
+        UiOverlay.toast(`Observación ${res.id_observacion} registrada correctamente.`, "success");
+      } catch (err) {
+        UiOverlay.toast(err.message, "danger");
+      }
+    }
+
+    async function handleSubmitSubsanacion(idObs) {
+      if (!Permissions.canSubsanarObs()) return;
+      const input = document.getElementById(`subInput_${idObs}`);
+      if (!input) return;
+
+      const respuesta = input.value.trim();
+      if (!respuesta) {
+        UiOverlay.toast("Ingrese el detalle de la subsanación antes de guardar.", "warning");
+        return;
+      }
+
+      try {
+        const res = await apiPost(
+          { action: "subsanarObservacion", id_observacion: idObs, respuesta: respuesta },
+          "Guardando subsanación..."
+        );
+        if (!res.ok) {
+          UiOverlay.toast(res.error || "No se pudo registrar la subsanación.", "danger");
+          return;
+        }
+        applyDatabaseSnapshot(res.data);
+        renderAllModules();
+        UiOverlay.toast(`Subsanación vinculada a ${idObs}.`, "success");
+      } catch (err) {
+        UiOverlay.toast(err.message, "danger");
+      }
+    }
+
+    /* ==========================================================================
+       9. MÓDULO 3: ARCHIVOS POR REQUERIMIENTO (GOOGLE DRIVE)
+       ========================================================================== */
+    function renderArchivosModule() {
+      const targetReqCode = document.getElementById("fileReqSelect").value || appState.selectedReqCode;
+      const obsSelect = document.getElementById("fileObsOptionalSelect");
+      const reqObs = appState.observaciones.filter((o) => o.codigo_req === targetReqCode);
+
+      obsSelect.innerHTML = `<option value="">Ninguna (Documento general del requerimiento)</option>` +
+        reqObs.map((o) => `<option value="${escapeHtml(o.id_observacion)}">${escapeHtml(o.id_observacion)} · ${escapeHtml(o.descripcion.slice(0, 55))}...</option>`).join("");
+
+      const filterReq = document.getElementById("filterFilesByReq").value;
+      const folderContainer = document.getElementById("reqFolderLinkContainer");
+      const activeFolderReq = appState.requerimientos.find((r) => r.codigo === (filterReq || targetReqCode));
+
+      if (activeFolderReq && activeFolderReq.drive_folder_url) {
+        folderContainer.innerHTML = `
+          <a href="${escapeHtml(activeFolderReq.drive_folder_url)}" target="_blank" rel="noopener noreferrer" class="small text-decoration-none fw-semibold">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Ver carpeta de ${escapeHtml(activeFolderReq.codigo)} en Google Drive
+          </a>
+        `;
+      } else {
+        folderContainer.innerHTML = "";
+      }
+
+      const files = appState.archivos.filter((a) => !filterReq || a.codigo_req === filterReq);
+      const container = document.getElementById("archivosListContainer");
+
+      if (files.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-5 text-muted small">
+            <i class="bi bi-folder2-open fs-1 d-block mb-2"></i>
+            No existen archivos almacenados para el criterio seleccionado.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = files
+        .map(
+          (arc) => `
+            <div class="border rounded-3 p-3 bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="d-flex align-items-start gap-3">
+                <div class="bg-primary-subtle text-primary rounded-3 p-2 fs-5">
+                  <i class="bi bi-file-earmark-text-fill"></i>
+                </div>
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="code-tag">${escapeHtml(arc.codigo_req)}</span>
+                    <span class="fw-bold small text-dark">${escapeHtml(arc.nombre)}</span>
+                    ${arc.id_observacion ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">${escapeHtml(arc.id_observacion)}</span>` : ""}
+                  </div>
+                  <div class="small text-secondary">${escapeHtml(arc.referencia)}</div>
+                  <div class="text-muted mt-1" style="font-size:0.72rem;">
+                    <span>${escapeHtml(arc.tamano)}</span> · <span>Subido por: ${escapeHtml(arc.autor)}</span> · <span>${escapeHtml(arc.fecha)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-action="preview-file" data-file-id="${escapeHtml(arc.id_archivo)}">
+                  <i class="bi bi-eye me-1"></i>Vista Previa
+                </button>
+                <button type="button" class="btn btn-sm btn-inei" data-action="download-file" data-file-id="${escapeHtml(arc.id_archivo)}">
+                  <i class="bi bi-download me-1"></i>Descargar
                 </button>
               </div>
             </div>
+          `
+        )
+        .join("");
+    }
+
+    function previewArchivoById(idArchivo) {
+      const arc = appState.archivos.find((a) => a.id_archivo === idArchivo);
+      if (!arc) return;
+
+      document.getElementById("previewModalTitle").innerHTML =
+        `<i class="bi bi-eye me-2"></i>Vista Previa: ${escapeHtml(arc.nombre)}`;
+      document.getElementById("previewModalMeta").textContent =
+        `${arc.codigo_req} · ${arc.tamano} · ${arc.fecha}`;
+
+      const dlBtn = document.getElementById("previewModalDownloadBtn");
+      dlBtn.setAttribute("data-action", "download-file");
+      dlBtn.setAttribute("data-file-id", arc.id_archivo);
+
+      const body = document.getElementById("previewModalBody");
+      if (arc.url_preview) {
+        body.innerHTML = `
+          <div class="ratio ratio-16x9 border rounded-2 overflow-hidden bg-white">
+            <iframe src="${escapeHtml(arc.url_preview)}" title="Vista previa de ${escapeHtml(arc.nombre)}" allow="autoplay"></iframe>
           </div>
-        </div>
-      `;
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="alert alert-warning small mb-0">
+            Este formato no admite vista previa embebida. Puede descargarlo directamente mediante el botón inferior.
+          </div>
+        `;
+      }
 
-      container.innerHTML = restartAlertHtml + step1Html + step2Html + step3Html + actaCardHtml;
+      UiOverlay.Modal.getInstance("#modalPreviewArchivo").show();
+    }
 
-      document.getElementById("valHistoryCount").textContent = `${historial.length} evento(s)`;
-// ... existing code ... -->
     function downloadArchivoById(idArchivo) {
       const arc = appState.archivos.find((a) => a.id_archivo === idArchivo);
       if (!arc || !arc.url_download) return;
@@ -1677,14 +2386,646 @@
     }
 
     function renderPendingFilesList() {
-// ... existing code ... -->
-      } else if (action === "preview-file") {
-        previewArchivoById(actionBtn.getAttribute("data-file-id"));
-      } else if (action === "download-file") {
-        downloadArchivoById(actionBtn.getAttribute("data-file-id"));
-      } else if (action === "download-acta-word") {
-        downloadActaImplementacionWord(actionBtn.getAttribute("data-req"));
-      } else if (action === "remove-pending-file") {
-        const idx = Number(actionBtn.getAttribute("data-idx"));
-        appState.pendingFiles.splice(idx, 1);
-// ... existing code ... -->
+      const preview = document.getElementById("selectedFilesPreview");
+      if (appState.pendingFiles.length === 0) {
+        preview.innerHTML = "";
+        return;
+      }
+      preview.innerHTML = appState.pendingFiles
+        .map(
+          (f, idx) => `
+            <div class="d-flex justify-content-between align-items-center bg-light border rounded px-2 py-1 small">
+              <span class="text-truncate"><i class="bi bi-paperclip me-1 text-primary"></i>${escapeHtml(f.name)} (${formatFileSize(f.size)})</span>
+              <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2" data-action="remove-pending-file" data-idx="${idx}" aria-label="Quitar archivo">
+                <i class="bi bi-x-circle"></i>
+              </button>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function encodeFilesListToBase64(filesArray) {
+      return Promise.all(
+        filesArray.map((file) => {
+          const ext = String(file.name.split(".").pop() || "").toLowerCase();
+          if (ALLOWED_EXTENSIONS.indexOf(ext) === -1) {
+            return Promise.reject(new Error(`El formato ".${ext}" no está permitido.`));
+          }
+          if (file.size > MAX_FILE_SIZE_BYTES) {
+            return Promise.reject(new Error(`El archivo "${file.name}" supera el límite de 10 MB.`));
+          }
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const raw = String(reader.result || "");
+              const base64 = raw.includes(",") ? raw.split(",")[1] : raw;
+              resolve({
+                nombre: file.name,
+                tipo_mime: file.type || "application/octet-stream",
+                tamano: formatFileSize(file.size),
+                base64: base64
+              });
+            };
+            reader.onerror = () => reject(new Error(`No se pudo leer "${file.name}".`));
+            reader.readAsDataURL(file);
+          });
+        })
+      );
+    }
+
+    async function handleUploadFilesSubmit(event) {
+      event.preventDefault();
+      if (!Permissions.canSubirArchivos()) return;
+
+      const codigoReq = document.getElementById("fileReqSelect").value;
+      const idObs = document.getElementById("fileObsOptionalSelect").value;
+      const referencia = document.getElementById("fileReferenciaInput").value.trim();
+
+      if (!codigoReq || appState.pendingFiles.length === 0) {
+        UiOverlay.toast("Seleccione un requerimiento y al menos un archivo.", "warning");
+        return;
+      }
+
+      let encodedFiles;
+      try {
+        encodedFiles = await encodeFilesListToBase64(appState.pendingFiles);
+      } catch (err) {
+        UiOverlay.toast(err.message, "danger");
+        return;
+      }
+
+      try {
+        const res = await apiPost(
+          {
+            action: "subirArchivos",
+            codigo_req: codigoReq,
+            id_observacion: idObs,
+            referencia: referencia,
+            archivos: encodedFiles
+          },
+          "Subiendo archivo(s) a la carpeta del requerimiento..."
+        );
+
+        if (!res.ok) {
+          UiOverlay.toast(res.error || "No se pudieron subir los archivos.", "danger");
+          return;
+        }
+
+        appState.pendingFiles = [];
+        document.getElementById("fileUploadInput").value = "";
+        document.getElementById("fileReferenciaInput").value = "";
+        renderPendingFilesList();
+        applyDatabaseSnapshot(res.data);
+        renderAllModules();
+        UiOverlay.toast("Archivo(s) almacenados correctamente en Google Drive.", "success");
+      } catch (err) {
+        UiOverlay.toast(err.message, "danger");
+      }
+    }
+
+    /* ==========================================================================
+       10. MÓDULO 4: VALIDACIÓN SECUENCIAL (VISTO BUENO -> DERIVACIÓN -> CONFORMIDAD)
+       ========================================================================== */
+    function renderValidacionModule() {
+      const hasReqs = appState.requerimientos.length > 0;
+      document.getElementById("valNoReqAlert").classList.toggle("d-none", hasReqs);
+      document.getElementById("valWorkspace").classList.toggle("d-none", !hasReqs);
+      if (!hasReqs) return;
+
+      const req = appState.requerimientos.find((r) => r.codigo === appState.selectedReqCode) || appState.requerimientos[0];
+      appState.selectedReqCode = req.codigo;
+
+      const { vb, derivacion, conformidad, lastRejection, historial } = getValidationStateForReq(req.codigo);
+
+      document.getElementById("valReqHeaderSummary").innerHTML = `
+        <div class="bg-light border rounded-3 p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <div>
+              <span class="code-tag me-2">${escapeHtml(req.codigo)}</span>
+              <span class="small fw-bold">${escapeHtml(req.area)}</span>
+            </div>
+            <div>${getStatusBadgeHtml(req.estado_actual)}</div>
+          </div>
+          <p class="small text-secondary mb-0">${escapeHtml(req.descripcion)}</p>
+        </div>
+      `;
+
+      const restartAlertHtml =
+        lastRejection && !vb
+          ? `
+            <div class="col-12">
+              <div class="alert alert-danger border-danger-subtle d-flex align-items-start gap-2 mb-0 small">
+                <i class="bi bi-arrow-counterclockwise fs-5 mt-1"></i>
+                <div>
+                  <strong>Flujo reiniciado por rechazo previo (${escapeHtml(lastRejection.tipo)}):</strong>
+                  "${escapeHtml(lastRejection.motivo)}"
+                  <div class="text-muted mt-1" style="font-size: 0.74rem;">
+                    Registrado por ${escapeHtml(lastRejection.autor)} · ${escapeHtml(lastRejection.fecha)}. El ciclo debe iniciar nuevamente desde el <strong>Paso 1 (Visto Bueno del Área Usuaria)</strong>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+          : "";
+
+      const step1Html = `
+        <div class="col-12 col-lg-4">
+          <div class="validation-step-card ${vb ? "completed" : "active-turn"}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="step-number-circle ${vb ? "bg-success text-white" : "bg-primary text-white"}">1</span>
+              <span class="badge ${vb ? "bg-success" : "bg-primary-subtle text-primary border border-primary-subtle"}">${vb ? "Completado" : "Pendiente"}</span>
+            </div>
+            <h4 class="h6 fw-bold mb-1">Visto Bueno Funcional</h4>
+            <div class="small text-muted mb-3">Rol autorizado: <strong>Área Usuaria (AU)</strong></div>
+            ${
+              vb
+                ? `
+                  <div class="bg-white border border-success-subtle rounded-2 p-2 small">
+                    <div class="text-success fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Visto bueno otorgado (${escapeHtml(vb.id_evento)})</div>
+                    <div class="text-muted" style="font-size:0.74rem;">Por: ${escapeHtml(vb.autor)}<br/>Fecha: ${escapeHtml(vb.fecha)}</div>
+                  </div>
+                `
+                : `
+                  <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-sm btn-success fw-semibold" ${!Permissions.canDarVistoBueno() ? "disabled" : ""} data-action="val-event" data-val-tipo="Visto bueno" data-req="${escapeHtml(req.codigo)}">
+                      <i class="bi bi-hand-thumbs-up me-1"></i>Dar Visto Bueno (AU)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" ${!Permissions.canDarVistoBueno() ? "disabled" : ""} data-action="open-reject" data-reject-tipo="VISTO_BUENO" data-req="${escapeHtml(req.codigo)}">
+                      <i class="bi bi-x-circle me-1"></i>Rechazar Visto Bueno (AU)
+                    </button>
+                    ${!Permissions.canDarVistoBueno() ? `<small class="text-muted mt-1"><i class="bi bi-lock me-1"></i>Acción exclusiva del Área Usuaria (AU).</small>` : ""}
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+
+      const step2Html = `
+        <div class="col-12 col-lg-4">
+          <div class="validation-step-card ${derivacion ? "completed" : vb ? "active-turn" : ""}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="step-number-circle ${derivacion ? "bg-success text-white" : vb ? "bg-primary text-white" : "bg-secondary-subtle text-secondary"}">2</span>
+              <span class="badge ${derivacion ? "bg-success" : vb ? "bg-primary-subtle text-primary border border-primary-subtle" : "bg-light text-muted border"}">
+                ${derivacion ? "Completado" : vb ? "Listo para derivar" : "Requiere Paso 1"}
+              </span>
+            </div>
+            <h4 class="h6 fw-bold mb-1">Derivación de Visto Bueno</h4>
+            <div class="small text-muted mb-3">Rol autorizado: <strong>Especialista Calidad (EC)</strong></div>
+            ${
+              derivacion
+                ? `
+                  <div class="bg-white border border-success-subtle rounded-2 p-2 small">
+                    <div class="text-success fw-bold mb-1"><i class="bi bi-send-check-fill me-1"></i>Derivado a RP (${escapeHtml(derivacion.id_evento)})</div>
+                    <div class="text-muted" style="font-size:0.74rem;">Por: ${escapeHtml(derivacion.autor)}<br/>Fecha: ${escapeHtml(derivacion.fecha)}</div>
+                  </div>
+                `
+                : !vb
+                ? `<div class="small text-muted bg-light border rounded-2 p-2"><i class="bi bi-info-circle me-1"></i>Se habilitará cuando el Área Usuaria otorgue el Visto Bueno.</div>`
+                : `
+                  <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-sm btn-inei fw-semibold" ${!Permissions.canDerivarVistoBueno() ? "disabled" : ""} data-action="val-event" data-val-tipo="Derivación del visto bueno" data-req="${escapeHtml(req.codigo)}">
+                      <i class="bi bi-send me-1"></i>Derivar Visto Bueno (EC)
+                    </button>
+                    ${!Permissions.canDerivarVistoBueno() ? `<small class="text-muted mt-1"><i class="bi bi-lock me-1"></i>Acción exclusiva del Especialista de Calidad (EC).</small>` : ""}
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+
+      const step3Html = `
+        <div class="col-12 col-lg-4">
+          <div class="validation-step-card ${conformidad ? "completed" : derivacion ? "active-turn" : ""}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="step-number-circle ${conformidad ? "bg-success text-white" : derivacion ? "bg-primary text-white" : "bg-secondary-subtle text-secondary"}">3</span>
+              <span class="badge ${conformidad ? "bg-success" : derivacion ? "bg-warning-subtle text-warning-emphasis border border-warning-subtle" : "bg-light text-muted border"}">
+                ${conformidad ? "Conformidad Emitida" : derivacion ? "Pendiente de conformidad" : "Requiere Paso 2"}
+              </span>
+            </div>
+            <h4 class="h6 fw-bold mb-1">Conformidad Final</h4>
+            <div class="small text-muted mb-3">Rol autorizado: <strong>Responsable del Proyecto (RP)</strong></div>
+            ${
+              conformidad
+                ? `
+                  <div class="bg-white border border-success-subtle rounded-2 p-2 small">
+                    <div class="text-success fw-bold mb-1"><i class="bi bi-patch-check-fill me-1"></i>Conformidad registrada (${escapeHtml(conformidad.id_evento)})</div>
+                    <div class="text-muted" style="font-size:0.74rem;">Por: ${escapeHtml(conformidad.autor)}<br/>Fecha: ${escapeHtml(conformidad.fecha)}</div>
+                  </div>
+                `
+                : !derivacion
+                ? `<div class="small text-muted bg-light border rounded-2 p-2"><i class="bi bi-info-circle me-1"></i>Se habilitará cuando el Especialista derive el Visto Bueno.</div>`
+                : `
+                  <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-sm btn-success fw-semibold" ${!Permissions.canDarConformidad() ? "disabled" : ""} data-action="val-event" data-val-tipo="Conformidad" data-req="${escapeHtml(req.codigo)}">
+                      <i class="bi bi-patch-check me-1"></i>Dar Conformidad (RP)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" ${!Permissions.canDarConformidad() ? "disabled" : ""} data-action="open-reject" data-reject-tipo="CONFORMIDAD" data-req="${escapeHtml(req.codigo)}">
+                      <i class="bi bi-x-circle me-1"></i>Rechazar Conformidad (RP)
+                    </button>
+                    ${!Permissions.canDarConformidad() ? `<small class="text-muted mt-1"><i class="bi bi-lock me-1"></i>Acción exclusiva del Responsable del Proyecto (RP).</small>` : ""}
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+
+      const canDownloadActa = Boolean(conformidad) && Permissions.canDescargarActaImplementacion();
+      const actaHelperText = !conformidad
+        ? `<small class="text-muted d-block mt-1"><i class="bi bi-hourglass-split me-1"></i>Se habilitará una vez otorgada la Conformidad por el Responsable del Proyecto (RP).</small>`
+        : !Permissions.canDescargarActaImplementacion()
+        ? `<small class="text-muted d-block mt-1"><i class="bi bi-lock me-1"></i>Botón habilitado exclusivamente para el Especialista de Control de Calidad (EC).</small>`
+        : `<small class="text-success d-block mt-1"><i class="bi bi-check-circle-fill me-1"></i>Conformidad emitida. Documento disponible para descarga en formato Word (.doc).</small>`;
+
+      const actaCardHtml = `
+        <div class="col-12">
+          <div class="validation-step-card ${canDownloadActa ? "completed" : ""}">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                  <span class="badge bg-primary">Documento Oficial</span>
+                  <span class="badge bg-dark">Rol Autorizado: Especialista de Control de Calidad (EC)</span>
+                </div>
+                <h4 class="h6 fw-bold mb-1" style="color: var(--inei-navy-dark);">
+                  <i class="bi bi-file-earmark-word-fill me-1 text-primary"></i>Acta de Implementación del Requerimiento
+                </h4>
+                <p class="small text-muted mb-0">
+                  Genera el documento formal en formato Word con la trazabilidad del requerimiento, observaciones subsanadas, sustentos y cadena de aprobación.
+                </p>
+                ${actaHelperText}
+              </div>
+              <div class="ms-md-auto">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary px-3 py-2 fw-semibold"
+                  ${!canDownloadActa ? "disabled" : ""}
+                  data-action="download-acta-word"
+                  data-req="${escapeHtml(req.codigo)}"
+                >
+                  <i class="bi bi-file-earmark-word me-1"></i>Descargar Acta de Implementación (.doc)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = restartAlertHtml + step1Html + step2Html + step3Html + actaCardHtml;
+
+      document.getElementById("valHistoryCount").textContent = `${historial.length} evento(s)`;
+      const histContainer = document.getElementById("valHistoryContainer");
+
+      if (historial.length === 0) {
+        histContainer.innerHTML = `<div class="small text-muted">Aún no se han registrado actos de validación para este requerimiento.</div>`;
+      } else {
+        histContainer.innerHTML = `
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>ID Evento</th>
+                  <th>Acto Registrado</th>
+                  <th>Evento Previo</th>
+                  <th>Observación / Motivo</th>
+                  <th>Autor</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${historial
+                  .map((ev) => {
+                    const isReject = ev.tipo.includes("rechazad");
+                    return `
+                      <tr class="${isReject ? "table-danger" : ""}">
+                        <td class="font-mono fw-semibold">${escapeHtml(ev.id_evento)}</td>
+                        <td class="fw-semibold ${isReject ? "text-danger" : "text-success"}">${escapeHtml(ev.tipo)}</td>
+                        <td class="font-mono text-muted">${escapeHtml(ev.id_evento_previo || "—")}</td>
+                        <td>${escapeHtml(ev.motivo || "—")}</td>
+                        <td>${escapeHtml(ev.autor)}</td>
+                        <td class="text-nowrap">${escapeHtml(ev.fecha)}</td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    async function executeValidationEvent(codigoReq, tipo, motivo = "") {
+      try {
+        const res = await apiPost(
+          { action: "registrarValidacion", codigo_req: codigoReq, tipo: tipo, motivo: motivo },
+          "Registrando decisión de validación..."
+        );
+        if (!res.ok) {
+          UiOverlay.toast(res.error || "No se pudo registrar la validación.", "danger");
+          return false;
+        }
+        applyDatabaseSnapshot(res.data);
+        renderAllModules();
+        UiOverlay.toast(`Evento "${tipo}" registrado correctamente.`, "success");
+        return true;
+      } catch (err) {
+        UiOverlay.toast(err.message, "danger");
+        return false;
+      }
+    }
+
+    function openRejectModal(rejectTipo, codigoReq) {
+      document.getElementById("formRechazoValidacion").reset();
+      document.getElementById("rechazoErrorBox").classList.add("d-none");
+      document.getElementById("rechazoTipoInput").value = rejectTipo;
+      document.getElementById("rechazoCodigoReqInput").value = codigoReq;
+
+      const isVB = rejectTipo === "VISTO_BUENO";
+      document.getElementById("modalRechazoTitle").innerHTML = isVB
+        ? `<i class="bi bi-x-octagon-fill me-2"></i>Rechazar Visto Bueno (${escapeHtml(codigoReq)})`
+        : `<i class="bi bi-x-octagon-fill me-2"></i>Rechazar Conformidad (${escapeHtml(codigoReq)})`;
+
+      document.getElementById("rechazoResumenBox").innerHTML = isVB
+        ? `<strong>Requerimiento:</strong> ${escapeHtml(codigoReq)}<br/>Al confirmar el rechazo, el flujo volverá al inicio para que el <strong>Área Usuaria (AU)</strong> emita un nuevo Visto Bueno tras las subsanaciones.`
+        : `<strong>Requerimiento:</strong> ${escapeHtml(codigoReq)}<br/>Al confirmar el rechazo de la conformidad, <strong>se reiniciará todo el ciclo</strong> desde el <strong>Paso 1 (Visto Bueno del Área Usuaria)</strong>.`;
+
+      UiOverlay.Modal.getInstance("#modalRechazoValidacion").show();
+    }
+
+    async function handleRejectSubmit(event) {
+      event.preventDefault();
+      const rejectTipo = document.getElementById("rechazoTipoInput").value;
+      const codigoReq = document.getElementById("rechazoCodigoReqInput").value;
+      const motivo = document.getElementById("rechazoMotivoInput").value.trim();
+      const errorBox = document.getElementById("rechazoErrorBox");
+
+      if (!motivo) {
+        errorBox.textContent = "Debe ingresar el motivo del rechazo.";
+        errorBox.classList.remove("d-none");
+        return;
+      }
+      errorBox.classList.add("d-none");
+
+      const eventTypeLabel = rejectTipo === "VISTO_BUENO" ? "Visto bueno rechazado" : "Conformidad rechazada";
+      const ok = await executeValidationEvent(codigoReq, eventTypeLabel, motivo);
+      if (ok) {
+        UiOverlay.Modal.getInstance("#modalRechazoValidacion").hide();
+      }
+    }
+
+    /* ==========================================================================
+       11. EXPORTACIÓN DE REPORTE CSV
+       ========================================================================== */
+    function exportCsvReport() {
+      const q = document.getElementById("filterReqCodigo").value.trim().toLowerCase();
+      const est = document.getElementById("filterReqEstado").value;
+
+      const rows = appState.requerimientos.filter((r) => {
+        const matchText =
+          !q ||
+          String(r.codigo).toLowerCase().includes(q) ||
+          String(r.descripcion).toLowerCase().includes(q) ||
+          String(r.area).toLowerCase().includes(q);
+        const matchEst = !est || r.estado_actual === est;
+        return matchText && matchEst;
+      });
+
+      if (rows.length === 0) {
+        UiOverlay.toast("No hay registros disponibles para exportar.", "warning");
+        return;
+      }
+
+      const headers = [
+        "Codigo",
+        "Area_Origen",
+        "Descripcion",
+        "Registrado_Por",
+        "Estado_Actual",
+        "Fecha_Registro",
+        "Visto_Bueno_AU",
+        "Derivacion_EC",
+        "Conformidad_RP",
+        "Carpeta_Drive"
+      ];
+
+      const csvLines = [headers.join(",")];
+      rows.forEach((r) => {
+        const val = getValidationStateForReq(r.codigo);
+        const line = [
+          r.codigo,
+          r.area,
+          r.descripcion,
+          `${r.registro_por} (${r.perfil_registro})`,
+          r.estado_actual,
+          r.fecha_registro,
+          val.vb ? `${val.vb.autor} (${val.vb.fecha})` : "Pendiente",
+          val.derivacion ? `${val.derivacion.autor} (${val.derivacion.fecha})` : "Pendiente",
+          val.conformidad ? `${val.conformidad.autor} (${val.conformidad.fecha})` : "Pendiente",
+          r.drive_folder_url || ""
+        ].map((field) => `"${String(field ?? "").replace(/"/g, '""')}"`);
+        csvLines.push(line.join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Reporte_Requerimientos_INEI_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      UiOverlay.toast("Reporte descargado correctamente.", "success");
+    }
+
+    /* ==========================================================================
+       12. INICIALIZACIÓN Y DELEGACIÓN DE EVENTOS SIN CÓDIGO INLINE
+       ========================================================================== */
+    function initApplication() {
+      const formLogin = document.getElementById("formLogin");
+      if (formLogin) {
+        formLogin.addEventListener("submit", handleLoginSubmit);
+      }
+
+      const togglePassBtn = document.getElementById("togglePassBtn");
+      if (togglePassBtn) {
+        togglePassBtn.addEventListener("click", () => {
+          const input = document.getElementById("loginPassInput");
+          const icon = togglePassBtn.querySelector("i");
+          if (!input) return;
+          if (input.type === "password") {
+            input.type = "text";
+            if (icon) icon.className = "bi bi-eye-slash";
+          } else {
+            input.type = "password";
+            if (icon) icon.className = "bi bi-eye";
+          }
+        });
+      }
+
+      const formCambiarPassword = document.getElementById("formCambiarPassword");
+      if (formCambiarPassword) {
+        formCambiarPassword.addEventListener("submit", handlePasswordChangeSubmit);
+      }
+
+      const formNuevoReq = document.getElementById("formNuevoReq");
+      if (formNuevoReq) {
+        formNuevoReq.addEventListener("submit", handleCreateRequirement);
+      }
+
+      const formActualizarEstado = document.getElementById("formActualizarEstado");
+      if (formActualizarEstado) {
+        formActualizarEstado.addEventListener("submit", handleUpdateStatusSubmit);
+      }
+
+      const formNuevaObservacion = document.getElementById("formNuevaObservacion");
+      if (formNuevaObservacion) {
+        formNuevaObservacion.addEventListener("submit", handleCreateObservationSubmit);
+      }
+
+      const formSubirArchivo = document.getElementById("formSubirArchivo");
+      if (formSubirArchivo) {
+        formSubirArchivo.addEventListener("submit", handleUploadFilesSubmit);
+      }
+
+      const formRechazoValidacion = document.getElementById("formRechazoValidacion");
+      if (formRechazoValidacion) {
+        formRechazoValidacion.addEventListener("submit", handleRejectSubmit);
+      }
+
+      document.getElementById("filterReqCodigo").addEventListener("input", renderRegistroTable);
+      document.getElementById("filterReqEstado").addEventListener("change", renderRegistroTable);
+
+      document.getElementById("segReqSelector").addEventListener("change", (e) => {
+        appState.selectedReqCode = e.target.value;
+        syncRequirementSelectors();
+        renderSeguimientoModule();
+        renderValidacionModule();
+      });
+
+      document.getElementById("valReqSelector").addEventListener("change", (e) => {
+        appState.selectedReqCode = e.target.value;
+        syncRequirementSelectors();
+        renderSeguimientoModule();
+        renderValidacionModule();
+      });
+
+      document.getElementById("fileReqSelect").addEventListener("change", renderArchivosModule);
+      document.getElementById("filterFilesByReq").addEventListener("change", renderArchivosModule);
+
+      // Drag & Drop de archivos
+      const dropzone = document.getElementById("fileDropzone");
+      const fileInput = document.getElementById("fileUploadInput");
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files) {
+          appState.pendingFiles = appState.pendingFiles.concat(Array.from(e.dataTransfer.files));
+          renderPendingFilesList();
+        }
+      });
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files) {
+          appState.pendingFiles = appState.pendingFiles.concat(Array.from(fileInput.files));
+          renderPendingFilesList();
+        }
+      });
+
+      // Delegación global de clics
+      document.addEventListener("click", (event) => {
+        const pillBtn = event.target.closest('[data-bs-toggle="pill"]');
+        if (pillBtn) {
+          event.preventDefault();
+          UiOverlay.Tab.getInstance(pillBtn).show();
+          return;
+        }
+
+        const actionBtn = event.target.closest("[data-action]");
+        if (!actionBtn) return;
+
+        const action = actionBtn.getAttribute("data-action");
+        if (action === "sync-cloud") {
+          syncFromServer(true);
+        } else if (action === "logout") {
+          handleLogout();
+        } else if (action === "open-modal") {
+          const targetModal = actionBtn.getAttribute("data-modal-target");
+          if (targetModal) UiOverlay.Modal.getInstance(targetModal).show();
+        } else if (action === "close-modal") {
+          const modalEl = actionBtn.closest(".modal");
+          if (modalEl) UiOverlay.Modal.getInstance(modalEl).hide();
+        } else if (action === "close-toast") {
+          UiOverlay.hideToast();
+        } else if (action === "export-csv") {
+          exportCsvReport();
+        } else if (action === "open-new-req") {
+          openNewRequirementModal();
+        } else if (action === "reset-filters") {
+          document.getElementById("filterReqCodigo").value = "";
+          document.getElementById("filterReqEstado").value = "";
+          renderRegistroTable();
+        } else if (action === "nav-req") {
+          const reqCode = actionBtn.getAttribute("data-req");
+          const tabId = actionBtn.getAttribute("data-tab");
+          appState.selectedReqCode = reqCode;
+          syncRequirementSelectors();
+          renderSeguimientoModule();
+          renderArchivosModule();
+          renderValidacionModule();
+          const tabTrigger = document.getElementById(tabId);
+          if (tabTrigger) UiOverlay.Tab.getInstance(tabTrigger).show();
+        } else if (action === "submit-subsanacion") {
+          handleSubmitSubsanacion(actionBtn.getAttribute("data-obs-id"));
+        } else if (action === "preview-file") {
+          previewArchivoById(actionBtn.getAttribute("data-file-id"));
+        } else if (action === "download-file") {
+          downloadArchivoById(actionBtn.getAttribute("data-file-id"));
+        } else if (action === "download-acta-word") {
+          downloadActaImplementacionWord(actionBtn.getAttribute("data-req"));
+        } else if (action === "remove-pending-file") {
+          const idx = Number(actionBtn.getAttribute("data-idx"));
+          appState.pendingFiles.splice(idx, 1);
+          renderPendingFilesList();
+        } else if (action === "val-event") {
+          executeValidationEvent(actionBtn.getAttribute("data-req"), actionBtn.getAttribute("data-val-tipo"), "");
+        } else if (action === "open-reject") {
+          openRejectModal(actionBtn.getAttribute("data-reject-tipo"), actionBtn.getAttribute("data-req"));
+        }
+      });
+
+      if (!hasValidServiceUrl()) {
+        document.getElementById("serviceUnconfiguredBanner").classList.remove("d-none");
+      }
+
+      if (restoreSession() && hasValidServiceUrl()) {
+        document.getElementById("loginScreen").classList.add("d-none");
+        document.getElementById("appWrapper").classList.remove("d-none");
+        applyRoleUiPermissions();
+        syncFromServer(false);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApplication);
+    } else {
+      initApplication();
+    }
+  </script>
+</body>
+</html>
