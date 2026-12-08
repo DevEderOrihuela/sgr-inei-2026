@@ -319,26 +319,14 @@
   <main id="loginScreen" class="login-backdrop">
     <div class="login-card">
       <div class="login-card-header">
-        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-          <div class="d-flex align-items-center gap-3">
-            <div class="brand-icon" aria-hidden="true">
-              <i class="bi bi-building-check"></i>
-            </div>
-            <div>
-              <span class="badge bg-light text-dark fw-bold mb-1" style="font-size: 0.68rem;">INEI · ACCESO INSTITUCIONAL</span>
-              <h1 class="h5 fw-bold mb-0">SGR-INEI</h1>
-            </div>
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="brand-icon" aria-hidden="true">
+            <i class="bi bi-building-check"></i>
           </div>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-light"
-            data-bs-toggle="modal"
-            data-bs-target="#modalConfigApi"
-            title="Configurar enlace del servicio"
-            aria-label="Configurar enlace del servicio"
-          >
-            <i class="bi bi-gear-fill"></i>
-          </button>
+          <div>
+            <span class="badge bg-light text-dark fw-bold mb-1" style="font-size: 0.68rem;">INEI · ACCESO INSTITUCIONAL</span>
+            <h1 class="h5 fw-bold mb-0">SGR-INEI</h1>
+          </div>
         </div>
         <p class="small text-white-50 mb-0 mt-2">
           Sistema Web de Gestión de Requerimientos Informáticos<br />
@@ -349,7 +337,7 @@
       <div class="p-4">
         <div id="serviceUnconfiguredBanner" class="alert alert-warning py-2 px-3 small d-none" role="alert">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
-          Enlace del servicio no configurado. Haga clic en el ícono de configuración (<i class="bi bi-gear-fill"></i>) superior para vincular la URL de despliegue.
+          Servicio temporalmente no disponible. Contacte al administrador del sistema.
         </div>
 
         <div id="loginErrorAlert" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
@@ -1010,49 +998,6 @@
 
   </div>
 
-  <!-- ========================================================================
-       MODAL: CONFIGURACIÓN DEL ENLACE DEL SERVICIO BACKEND
-       ======================================================================== -->
-  <div class="modal fade" id="modalConfigApi" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
-        <div class="modal-header modal-header-inei">
-          <h5 class="modal-title fw-bold h6 mb-0">
-            <i class="bi bi-link-45deg me-2"></i>Configuración de Enlace del Servicio
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <form id="formConfigApi" autocomplete="off">
-          <div class="modal-body p-4 small">
-            <p class="text-muted mb-3">
-              Ingrese la URL de implementación de la aplicación web de Google Apps Script (terminada en <code>/exec</code>).
-            </p>
-            <div class="mb-3">
-              <label for="inputGasApiUrl" class="form-label fw-semibold">URL del Servicio Web <span class="text-danger">*</span></label>
-              <input
-                type="url"
-                id="inputGasApiUrl"
-                class="form-control form-control-sm font-mono"
-                placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                required
-              />
-            </div>
-            <div id="apiTestFeedback" class="alert d-none py-2 px-3 small mb-0"></div>
-          </div>
-          <div class="modal-footer bg-light justify-content-between">
-            <button type="button" class="btn btn-sm btn-outline-primary" data-action="test-api">
-              <i class="bi bi-wifi me-1"></i>Verificar Conexión con Google Sheets
-            </button>
-            <div class="d-flex gap-2">
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
-              <button type="submit" class="btn btn-sm btn-inei px-3">Guardar Enlace</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <!-- Notificaciones Toast -->
   <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
     <div id="appToast" class="toast align-items-center border-0 shadow-lg text-white bg-primary" role="alert" aria-live="assertive" aria-atomic="true">
@@ -1068,11 +1013,9 @@
 
     /* ==========================================================================
        1. CONFIGURACIÓN DE CONEXIÓN CON GOOGLE APPS SCRIPT
-       Pegue aquí su URL de implementación (/exec) para que quede fija en GitHub Pages
+       Pegue aquí su URL de implementación (/exec) antes de publicar en GitHub Pages
        ========================================================================== */
     const DEFAULT_SERVICE_URL = "https://script.google.com/macros/s/AKfycbwR2D0P4674Vi_iUNSDWcNa_WSju0Je4wUAtdb81iiSKml8UxSWJ4WOjzTfBP_jblai/exec";
-    const SERVICE_URL_KEY = "sgr_inei_service_endpoint_v1";
-    const LEGACY_SERVICE_URL_KEY = "sgr_inei_gas_api_url_v1";
     const AUTH_SESSION_KEY = "sgr_inei_session_v1";
     const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -1081,8 +1024,6 @@
     ]);
 
     function getServiceUrl() {
-      const stored = (localStorage.getItem(SERVICE_URL_KEY) || localStorage.getItem(LEGACY_SERVICE_URL_KEY) || "").trim();
-      if (stored) return stored;
       if (DEFAULT_SERVICE_URL && DEFAULT_SERVICE_URL.indexOf("PEGA_AQUI") === -1) {
         return DEFAULT_SERVICE_URL.trim();
       }
@@ -2195,12 +2136,6 @@
       if (modalTrigger) {
         e.preventDefault();
         const targetSelector = modalTrigger.getAttribute("data-bs-target");
-        if (targetSelector === "#modalConfigApi") {
-          const apiInput = document.getElementById("inputGasApiUrl");
-          const apiFb = document.getElementById("apiTestFeedback");
-          if (apiInput) apiInput.value = getServiceUrl();
-          if (apiFb) apiFb.classList.add("d-none");
-        }
         UiOverlay.Modal.getInstance(targetSelector).show();
         return;
       }
@@ -2301,32 +2236,6 @@
           </div>
         `;
         UiOverlay.Modal.getInstance("#modalRechazoValidacion").show();
-      } else if (action === "test-api") {
-        const rawUrl = (document.getElementById("inputGasApiUrl").value || "").trim();
-        const fb = document.getElementById("apiTestFeedback");
-        if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(rawUrl)) {
-          fb.className = "alert alert-warning py-2 px-3 small mb-0";
-          fb.textContent = "Ingrese una URL válida de implementación de Google Apps Script (terminada en /exec).";
-          fb.classList.remove("d-none");
-          return;
-        }
-        fb.className = "alert alert-info py-2 px-3 small mb-0";
-        fb.textContent = "Verificando conexión con Google Apps Script y Google Sheets...";
-        fb.classList.remove("d-none");
-        try {
-          const r = await fetch(`${rawUrl}?action=ping`, { method: "GET", redirect: "follow" });
-          const j = await r.json();
-          if (j.ok) {
-            fb.className = "alert alert-success py-2 px-3 small mb-0";
-            fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Conexión exitosa con Google Sheets: <strong>${escapeHtml(j.spreadsheetName || "BD_SGR_INEI_2026")}</strong> (${escapeHtml(j.timestamp)}).`;
-          } else {
-            fb.className = "alert alert-danger py-2 px-3 small mb-0";
-            fb.textContent = j.error || "Respuesta no válida del servicio.";
-          }
-        } catch (err) {
-          fb.className = "alert alert-danger py-2 px-3 small mb-0";
-          fb.textContent = "Error de conexión: " + err.message;
-        }
       }
     });
 
@@ -2405,17 +2314,6 @@
         input.type = "password";
         icon.className = "bi bi-eye";
       }
-    });
-
-    document.getElementById("formConfigApi").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const rawUrl = (document.getElementById("inputGasApiUrl").value || "").trim();
-      if (rawUrl) {
-        localStorage.setItem(SERVICE_URL_KEY, rawUrl);
-      }
-      updateServiceBanner();
-      UiOverlay.Modal.getInstance("#modalConfigApi").hide();
-      UiOverlay.toast("Enlace del servicio guardado.", "success");
     });
 
     document.getElementById("formCambiarPassword").addEventListener("submit", async (e) => {
@@ -2662,8 +2560,6 @@
     function updateServiceBanner() {
       const configured = hasValidServiceUrl();
       document.getElementById("serviceUnconfiguredBanner").classList.toggle("d-none", configured);
-      const input = document.getElementById("inputGasApiUrl");
-      if (input) input.value = getServiceUrl();
     }
 
     // Inicialización al cargar
