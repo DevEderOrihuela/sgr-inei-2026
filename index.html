@@ -988,6 +988,7 @@
                   <tr class="table-success"><td>Dar o rechazar visto bueno al requerimiento</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td><td class="text-center text-muted">—</td></tr>
                   <tr class="table-primary"><td>Derivar visto bueno del requerimiento</td><td class="text-center text-muted">—</td><td class="text-center text-success fw-bold">Sí</td><td class="text-center text-muted">—</td></tr>
                   <tr class="table-warning"><td>Dar o rechazar conformidad al requerimiento</td><td class="text-center text-muted">—</td><td class="text-center text-muted">—</td><td class="text-center text-success fw-bold">Sí</td></tr>
+                  <tr class="table-info"><td>Descargar Acta de Implementación del Requerimiento (Word)</td><td class="text-center text-muted">—</td><td class="text-center text-success fw-bold">Sí (tras conformidad)</td><td class="text-center text-muted">—</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1279,326 +1280,22 @@
       canSubirArchivos: () => Permissions.isAU() || Permissions.isEC(),
       canDarVistoBueno: () => Permissions.isAU(),
       canDerivarVistoBueno: () => Permissions.isEC(),
-      canDarConformidad: () => Permissions.isRP()
+      canDarConformidad: () => Permissions.isRP(),
+      canDescargarActaImplementacion: () => Permissions.isEC()
     };
 
     function applyRoleUiPermissions() {
-      if (!appState.user) return;
-      document.getElementById("headerUserName").textContent = appState.user.nombre;
-      document.getElementById("headerUserRole").textContent = appState.user.perfilNombre;
-      document.getElementById("roleContextText").innerHTML =
-        `<i class="bi bi-person-check-fill me-1 text-primary"></i><strong>${escapeHtml(appState.user.perfilNombre)}:</strong> ${escapeHtml(appState.user.descripcionRol)}`;
-
-      document.getElementById("btnNuevoRequerimiento").disabled = !Permissions.canRegistrarReq();
-      document.getElementById("segNuevoEstadoSelect").disabled = !Permissions.canActualizarEstado();
-      document.getElementById("btnGuardarEstado").disabled = !Permissions.canActualizarEstado();
-      document.getElementById("obsDescripcionInput").disabled = !Permissions.canRegistrarObs();
-      document.getElementById("btnGuardarObs").disabled = !Permissions.canRegistrarObs();
-      document.getElementById("btnSubirArchivo").disabled = !Permissions.canSubirArchivos();
-    }
-
-    /* ==========================================================================
-       5. UTILIDADES DE SEGURIDAD Y FORMATO
-       ========================================================================== */
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return "0 KB";
-      const units = ["Bytes", "KB", "MB"];
-      const idx = Math.floor(Math.log(bytes) / Math.log(1024));
-      return `${parseFloat((bytes / Math.pow(1024, idx)).toFixed(1))} ${units[idx]}`;
-    }
-
-    function validateAndEncodeFile(file) {
-      return new Promise((resolve, reject) => {
-        const ext = (file.name.split(".").pop() || "").toLowerCase();
-        if (!ALLOWED_EXTENSIONS.includes(ext)) {
-          reject(new Error(`El formato ".${ext}" no está permitido.`));
-          return;
-        }
-        if (file.size > MAX_FILE_SIZE_BYTES) {
-          reject(new Error(`El archivo "${file.name}" supera el límite de 10 MB.`));
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          const raw = String(reader.result || "");
-          const base64 = raw.includes(",") ? raw.split(",")[1] : raw;
-          resolve({
-            nombre: file.name,
-            tipo_mime: file.type || "application/octet-stream",
-            tamano: formatBytes(file.size),
-            base64
-          });
-        };
-        reader.onerror = () => reject(new Error(`No se pudo leer "${file.name}".`));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderStatusBadge(estado) {
-      const styles = {
-        "Registrado": "bg-secondary-subtle text-secondary border border-secondary-subtle",
-        "En análisis y precisión": "bg-info-subtle text-info-emphasis border border-info-subtle",
-        "Coordinado con OTIN": "bg-primary-subtle text-primary border border-primary-subtle",
-        "En revisión funcional": "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
-        "Con observaciones": "bg-danger-subtle text-danger border border-danger-subtle",
-        "Implementado para visto bueno": "bg-info-subtle text-primary border border-primary-subtle",
-        "Con conformidad": "bg-success-subtle text-success border border-success-subtle"
-      };
-      return `<span class="badge badge-pill-status ${styles[estado] || "bg-light text-dark border"}">${escapeHtml(estado)}</span>`;
-    }
-
-    function getValidationStateForReq(codigoReq) {
-      const evs = appState.eventos_validacion.filter((e) => e.codigo_req === codigoReq);
-      let lastRejectionIndex = -1;
-
-      for (let i = evs.length - 1; i >= 0; i--) {
-        if (evs[i].tipo === "Visto bueno rechazado" || evs[i].tipo === "Conformidad rechazada") {
-          lastRejectionIndex = i;
-          break;
-        }
-      }
-
-      const lastRejection = lastRejectionIndex >= 0 ? evs[lastRejectionIndex] : null;
-      const currentCycle = lastRejectionIndex >= 0 ? evs.slice(lastRejectionIndex + 1) : evs;
-
-      const vb = currentCycle.find((e) => e.tipo === "Visto bueno") || null;
-      const derivacion = vb
-        ? currentCycle.find((e) => e.tipo === "Derivación del visto bueno" && e.id_evento_previo === vb.id_evento) || null
-        : null;
-      const conformidad = derivacion
-        ? currentCycle.find((e) => e.tipo === "Conformidad" && e.id_evento_previo === derivacion.id_evento) || null
-        : null;
-
-      return {
-        vb,
-        derivacion,
-        conformidad,
-        lastRejection,
-        flowRestartedByRejection: Boolean(lastRejection && currentCycle.length === 0),
-        historial: evs
-      };
-    }
-
-    /* ==========================================================================
-       6. SINCRONIZACIÓN DE SELECTORES Y RENDERIZADO DE MÓDULOS
-       ========================================================================== */
-    function populateMasterSelectors() {
-      document.getElementById("filterReqEstado").innerHTML =
-        `<option value="">Todos los estados</option>` +
-        appState.estados.map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
-
-      document.getElementById("segNuevoEstadoSelect").innerHTML = appState.estados
-        .map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`)
-        .join("");
-
-      document.getElementById("modalReqArea").innerHTML =
-        `<option value="">Seleccione área solicitante...</option>` +
-        appState.areas.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
-    }
-
-    function syncRequirementSelectors() {
-      const hasReqs = appState.requerimientos.length > 0;
-      document.getElementById("segNoReqAlert").classList.toggle("d-none", hasReqs);
-      document.getElementById("segWorkspace").classList.toggle("d-none", !hasReqs);
-      document.getElementById("valNoReqAlert").classList.toggle("d-none", hasReqs);
-      document.getElementById("valWorkspace").classList.toggle("d-none", !hasReqs);
-
-      if (!hasReqs) {
-        appState.selectedReqCode = "";
-        document.getElementById("fileReqSelect").innerHTML = `<option value="">Sin requerimientos registrados</option>`;
-        document.getElementById("filterFilesByReq").innerHTML = `<option value="">Todos los requerimientos</option>`;
-        return;
-      }
-
-      if (!appState.requerimientos.some((r) => r.codigo === appState.selectedReqCode)) {
-        appState.selectedReqCode = appState.requerimientos[0].codigo;
-      }
-
-      const optionsHtml = appState.requerimientos
-        .map((r) => `<option value="${escapeHtml(r.codigo)}">${escapeHtml(r.codigo)} · ${escapeHtml(r.area)}</option>`)
-        .join("");
-
-      const segSel = document.getElementById("segReqSelector");
-      const valSel = document.getElementById("valReqSelector");
-      const fileSel = document.getElementById("fileReqSelect");
-      const filterFileSel = document.getElementById("filterFilesByReq");
-      const prevFilter = filterFileSel.value;
-
-      segSel.innerHTML = optionsHtml;
-      valSel.innerHTML = optionsHtml;
-      fileSel.innerHTML = optionsHtml;
-      filterFileSel.innerHTML = `<option value="">Todos los requerimientos</option>` + optionsHtml;
-
-      segSel.value = appState.selectedReqCode;
-      valSel.value = appState.selectedReqCode;
-      if (!fileSel.value || !appState.requerimientos.some((r) => r.codigo === fileSel.value)) {
-        fileSel.value = appState.selectedReqCode;
-      }
-      filterFileSel.value = prevFilter;
-      updateObsSelectForFiles();
-    }
-
-    function updateObsSelectForFiles() {
-      const reqCode = document.getElementById("fileReqSelect").value;
-      const obsSel = document.getElementById("fileObsOptionalSelect");
-      const obsList = appState.observaciones.filter((o) => o.codigo_req === reqCode);
-
-      obsSel.innerHTML =
-        `<option value="">Ninguna (Documento general del requerimiento)</option>` +
-        obsList
-          .map(
-            (o) =>
-              `<option value="${escapeHtml(o.id_observacion)}">${escapeHtml(o.id_observacion)} · ${escapeHtml(
-                o.descripcion.slice(0, 60)
-              )}${o.descripcion.length > 60 ? "..." : ""}</option>`
-          )
-          .join("");
-    }
-
-    function renderAllModules() {
-      if (!appState.user) return;
-      applyRoleUiPermissions();
-      syncRequirementSelectors();
-      renderKpis();
-      renderRequerimientosTable();
-      renderSeguimientoModule();
-      renderArchivosModule();
-      renderValidacionModule();
-    }
-
-    function renderKpis() {
-      const total = appState.requerimientos.length;
-      const openObs = appState.observaciones.filter(
-        (o) => !appState.subsanaciones.some((s) => s.id_observacion === o.id_observacion)
-      ).length;
-      const pendingConf = appState.requerimientos.filter((r) => {
-        const v = getValidationStateForReq(r.codigo);
-        return v.derivacion && !v.conformidad;
-      }).length;
-      const approvedConf = appState.requerimientos.filter(
-        (r) => getValidationStateForReq(r.codigo).conformidad
-      ).length;
-
-      document.getElementById("badgeTotalReq").textContent = total;
-      document.getElementById("badgeOpenObs").textContent = openObs;
-      document.getElementById("badgeTotalFiles").textContent = appState.archivos.length;
-
-      document.getElementById("kpiRow").innerHTML = `
-        <div class="col-6 col-lg-3">
-          <div class="kpi-box kpi-navy">
-            <div class="text-muted small fw-semibold">Total Requerimientos</div>
-            <div class="h3 fw-bold mb-0 mt-1" style="color: var(--inei-navy-dark);">${total}</div>
-            <div class="text-muted" style="font-size: 0.73rem;">Registrados en el proyecto</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-3">
-          <div class="kpi-box kpi-warning">
-            <div class="text-muted small fw-semibold">Obs. Sin Subsanar</div>
-            <div class="h3 fw-bold text-danger mb-0 mt-1">${openObs}</div>
-            <div class="text-muted" style="font-size: 0.73rem;">Pendientes de atención</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-3">
-          <div class="kpi-box">
-            <div class="text-muted small fw-semibold">Derivados para Conformidad</div>
-            <div class="h3 fw-bold text-primary mb-0 mt-1">${pendingConf}</div>
-            <div class="text-muted" style="font-size: 0.73rem;">En bandeja del Responsable</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-3">
-          <div class="kpi-box kpi-success">
-            <div class="text-muted small fw-semibold">Con Conformidad Final</div>
-            <div class="h3 fw-bold text-success mb-0 mt-1">${approvedConf}</div>
-            <div class="text-muted" style="font-size: 0.73rem;">Validados por RP</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderRequerimientosTable() {
-      const q = (document.getElementById("filterReqCodigo").value || "").trim().toLowerCase();
-      const est = document.getElementById("filterReqEstado").value;
-
-      const filtered = appState.requerimientos.filter((r) => {
-        const matchText =
-          !q ||
-          String(r.codigo).toLowerCase().includes(q) ||
-          String(r.descripcion).toLowerCase().includes(q) ||
-          String(r.area).toLowerCase().includes(q);
-        const matchEstado = !est || r.estado_actual === est;
-        return matchText && matchEstado;
-      });
-
-      const tbody = document.getElementById("reqTableBody");
-      const emptyBox = document.getElementById("emptyReqMessage");
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = "";
-        emptyBox.classList.remove("d-none");
-        return;
-      }
-
-      emptyBox.classList.add("d-none");
-
-      tbody.innerHTML = filtered
-        .map((req) => {
-          const val = getValidationStateForReq(req.codigo);
-          let valBadge = `<span class="badge bg-light text-muted border">Sin visto bueno</span>`;
-          if (val.conformidad) {
-            valBadge = `<span class="badge bg-success"><i class="bi bi-check-all me-1"></i>Conforme (RP)</span>`;
-          } else if (val.derivacion) {
-            valBadge = `<span class="badge bg-primary"><i class="bi bi-send-check me-1"></i>VB Derivado (EC)</span>`;
-          } else if (val.vb) {
-            valBadge = `<span class="badge bg-info text-dark"><i class="bi bi-check2 me-1"></i>Visto Bueno (AU)</span>`;
-          } else if (val.flowRestartedByRejection) {
-            const label = val.lastRejection.tipo === "Conformidad rechazada" ? "Conf. rechazada" : "VB rechazado";
-            valBadge = `<span class="badge bg-danger"><i class="bi bi-arrow-counterclockwise me-1"></i>Reiniciado (${label})</span>`;
-          }
-
-          const obsCount = appState.observaciones.filter((o) => o.codigo_req === req.codigo).length;
-          const filesCount = appState.archivos.filter((a) => a.codigo_req === req.codigo).length;
-
-          return `
-            <tr>
-              <td>
-                <span class="code-tag">${escapeHtml(req.codigo)}</span>
-                <div class="text-muted font-mono mt-1" style="font-size: 0.7rem;">${escapeHtml(req.fecha_registro)}</div>
-              </td>
-              <td class="fw-semibold small" style="max-width: 190px;">${escapeHtml(req.area)}</td>
-              <td class="small" style="max-width: 310px;">
-                <div>${escapeHtml(req.descripcion)}</div>
-                <div class="d-flex flex-wrap gap-2 mt-1">
-                  ${obsCount > 0 ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size:0.68rem;">${obsCount} obs.</span>` : ""}
-                  ${filesCount > 0 ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.68rem;"><i class="bi bi-paperclip"></i> ${filesCount} arch.</span>` : ""}
-                  ${req.drive_folder_url ? `<a href="${escapeHtml(req.drive_folder_url)}" target="_blank" rel="noopener noreferrer" class="badge bg-light text-dark border text-decoration-none" style="font-size:0.68rem;"><i class="bi bi-folder2 text-warning me-1"></i>Carpeta Drive</a>` : ""}
-                </div>
-              </td>
-              <td class="small">
-                <div class="fw-medium">${escapeHtml(req.registro_por)}</div>
-                <span class="badge bg-light text-secondary border font-mono" style="font-size: 0.68rem;">${escapeHtml(req.perfil_registro)}</span>
-              </td>
-              <td>${renderStatusBadge(req.estado_actual)}</td>
-              <td>${valBadge}</td>
-              <td class="text-end text-nowrap">
-                <div class="btn-group btn-group-sm">
-                  <button type="button" class="btn btn-outline-primary" title="Seguimiento y observaciones" data-action="nav-req" data-tab="tab-seguimiento" data-req="${escapeHtml(req.codigo)}">
-                    <i class="bi bi-arrow-repeat"></i>
-                  </button>
-                  <button type="button" class="btn btn-outline-secondary" title="Archivos del requerimiento" data-action="nav-req" data-tab="tab-archivos" data-req="${escapeHtml(req.codigo)}">
-                    <i class="bi bi-paperclip"></i>
-                  </button>
+// ... existing code ... -->
                   <button type="button" class="btn btn-outline-success" title="Flujo de validación" data-action="nav-req" data-tab="tab-validacion" data-req="${escapeHtml(req.codigo)}">
                     <i class="bi bi-check2-all"></i>
                   </button>
+                  ${
+                    val.conformidad && Permissions.canDescargarActaImplementacion()
+                      ? `<button type="button" class="btn btn-primary" title="Descargar Acta de Implementación (Word)" data-action="download-acta-word" data-req="${escapeHtml(req.codigo)}">
+                          <i class="bi bi-file-earmark-word"></i>
+                        </button>`
+                      : ""
+                  }
                 </div>
               </td>
             </tr>
@@ -1606,352 +1303,7 @@
         })
         .join("");
     }
-
-    function renderSeguimientoModule() {
-      const req = appState.requerimientos.find((r) => r.codigo === appState.selectedReqCode);
-      if (!req) return;
-
-      document.getElementById("segReqSummaryCard").innerHTML = `
-        <div class="bg-light border rounded-3 p-3">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-            <span class="fw-bold small text-dark">${escapeHtml(req.area)}</span>
-            ${renderStatusBadge(req.estado_actual)}
-          </div>
-          <div class="small text-secondary">${escapeHtml(req.descripcion)}</div>
-          <div class="text-muted mt-1" style="font-size: 0.74rem;">
-            Registrado por <strong>${escapeHtml(req.registro_por)}</strong> (${escapeHtml(req.perfil_registro)}) · ${escapeHtml(req.fecha_registro)}
-          </div>
-        </div>
-      `;
-
-      document.getElementById("segEstadoPrevioInput").value = req.estado_actual;
-      document.getElementById("segNuevoEstadoSelect").value = req.estado_actual;
-
-      const cambios = appState.cambios_estado.filter((c) => c.codigo_req === req.codigo);
-      document.getElementById("segHistoryCount").textContent = `${cambios.length} cambio(s)`;
-      const timelineEl = document.getElementById("segTimelineContainer");
-
-      timelineEl.innerHTML =
-        cambios.length === 0
-          ? `<div class="text-muted small">Sin cambios de estado registrados.</div>`
-          : [...cambios]
-              .reverse()
-              .map(
-                (c, idx) => `
-                  <div class="timeline-entry ${idx === 0 ? "latest" : ""}">
-                    <span class="timeline-marker"></span>
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                      <span class="code-tag" style="font-size: 0.7rem;">${escapeHtml(c.id_cambio)}</span>
-                      <span class="text-muted font-mono" style="font-size: 0.72rem;">${escapeHtml(c.fecha)}</span>
-                    </div>
-                    <div class="small fw-semibold text-dark">
-                      <span class="text-muted">${escapeHtml(c.estado_previo)}</span>
-                      <i class="bi bi-arrow-right mx-1 text-primary"></i>
-                      <span>${escapeHtml(c.estado_nuevo)}</span>
-                    </div>
-                    <div class="text-muted mt-1" style="font-size: 0.73rem;">Autor: ${escapeHtml(c.autor)}</div>
-                  </div>
-                `
-              )
-              .join("");
-
-      const obsList = appState.observaciones.filter((o) => o.codigo_req === req.codigo);
-      document.getElementById("obsReqCountBadge").textContent = `${obsList.length} obs.`;
-      const obsContainer = document.getElementById("obsListContainer");
-
-      if (obsList.length === 0) {
-        obsContainer.innerHTML = `
-          <div class="text-center py-4 bg-light rounded-3 border">
-            <i class="bi bi-check2-circle fs-3 text-success d-block mb-1"></i>
-            <p class="text-muted small mb-0">No hay observaciones registradas para este requerimiento.</p>
-          </div>
-        `;
-        return;
-      }
-
-      obsContainer.innerHTML = [...obsList]
-        .reverse()
-        .map((obs) => {
-          const subs = appState.subsanaciones.filter((s) => s.id_observacion === obs.id_observacion);
-          const obsFiles = appState.archivos.filter((a) => a.id_observacion === obs.id_observacion);
-          const isSubsanada = subs.length > 0;
-
-          return `
-            <div class="border rounded-3 p-3 ${isSubsanada ? "bg-light border-success-subtle" : "bg-white border-danger-subtle"}">
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <div class="d-flex align-items-center gap-2">
-                  <span class="code-tag" style="font-size: 0.73rem;">${escapeHtml(obs.id_observacion)}</span>
-                  ${
-                    isSubsanada
-                      ? `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Con subsanación (${subs.length})</span>`
-                      : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-exclamation-circle me-1"></i>Pendiente de subsanación</span>`
-                  }
-                </div>
-                <span class="text-muted font-mono" style="font-size: 0.72rem;">${escapeHtml(obs.fecha)}</span>
-              </div>
-
-              <p class="small text-dark fw-medium mb-1">${escapeHtml(obs.descripcion)}</p>
-              <div class="text-muted mb-2" style="font-size: 0.73rem;">Observado por: <strong>${escapeHtml(obs.autor)}</strong></div>
-
-              ${
-                obsFiles.length > 0
-                  ? `<div class="d-flex flex-wrap gap-1 mb-2">
-                      ${obsFiles
-                        .map(
-                          (f) => `
-                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.72rem;" data-action="preview-file" data-file-id="${escapeHtml(f.id_archivo)}">
-                              <i class="bi bi-paperclip me-1"></i>${escapeHtml(f.nombre)}
-                            </button>
-                          `
-                        )
-                        .join("")}
-                    </div>`
-                  : ""
-              }
-
-              ${
-                subs.length > 0
-                  ? `<div class="border-start border-3 border-success ps-3 mt-2 d-flex flex-column gap-2">
-                      ${subs
-                        .map(
-                          (s) => `
-                            <div class="bg-white border rounded-2 p-2 small">
-                              <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-bold text-success" style="font-size: 0.74rem;">
-                                  <i class="bi bi-reply-fill me-1"></i>Subsanación (${escapeHtml(s.id_subsanacion)})
-                                </span>
-                                <span class="text-muted font-mono" style="font-size: 0.7rem;">${escapeHtml(s.fecha)}</span>
-                              </div>
-                              <div class="text-dark mt-1">${escapeHtml(s.respuesta)}</div>
-                              <div class="text-muted mt-1" style="font-size: 0.71rem;">Atendido por: <strong>${escapeHtml(s.autor)}</strong></div>
-                            </div>
-                          `
-                        )
-                        .join("")}
-                    </div>`
-                  : ""
-              }
-
-              ${
-                Permissions.canSubsanarObs()
-                  ? `<form class="mt-3 pt-2 border-top d-flex gap-2 form-subsanar-obs" data-obs-id="${escapeHtml(obs.id_observacion)}">
-                      <input type="text" class="form-control form-control-sm" placeholder="Registrar respuesta o subsanación vinculada a ${escapeHtml(obs.id_observacion)}..." required />
-                      <button type="submit" class="btn btn-sm btn-success text-nowrap fw-semibold">
-                        <i class="bi bi-check2 me-1"></i>Subsanar
-                      </button>
-                    </form>`
-                  : ""
-              }
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderArchivosModule() {
-      const filterCode = document.getElementById("filterFilesByReq").value;
-      const folderBox = document.getElementById("reqFolderLinkContainer");
-
-      if (filterCode) {
-        const reqObj = appState.requerimientos.find((r) => r.codigo === filterCode);
-        if (reqObj && reqObj.drive_folder_url) {
-          folderBox.innerHTML = `<a href="${escapeHtml(reqObj.drive_folder_url)}" target="_blank" rel="noopener noreferrer" class="small text-decoration-none"><i class="bi bi-folder-symlink-fill text-warning me-1"></i>Abrir carpeta <strong>${escapeHtml(reqObj.codigo)}</strong> en Google Drive</a>`;
-        } else {
-          folderBox.innerHTML = "";
-        }
-      } else {
-        folderBox.innerHTML = `<span class="text-muted" style="font-size: 0.75rem;">Cada requerimiento almacena sus documentos en su propia subcarpeta en Google Drive.</span>`;
-      }
-
-      const list = appState.archivos.filter((a) => !filterCode || a.codigo_req === filterCode);
-      const container = document.getElementById("archivosListContainer");
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-4 bg-light rounded-3 border">
-            <i class="bi bi-folder2 fs-2 text-muted d-block mb-1"></i>
-            <p class="text-muted small mb-0">No hay archivos almacenados para el criterio seleccionado.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = list
-        .map((arc) => {
-          const ext = (arc.nombre.split(".").pop() || "").toLowerCase();
-          const iconClass =
-            ext === "pdf"
-              ? "bi-file-earmark-pdf-fill text-danger"
-              : ["png", "jpg", "jpeg"].includes(ext)
-              ? "bi-file-earmark-image-fill text-primary"
-              : ["csv", "xls", "xlsx"].includes(ext)
-              ? "bi-file-earmark-spreadsheet-fill text-success"
-              : "bi-file-earmark-text-fill text-secondary";
-
-          return `
-            <div class="border rounded-3 p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-3">
-              <div class="d-flex align-items-start gap-3">
-                <i class="bi ${iconClass} fs-2"></i>
-                <div>
-                  <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="fw-bold small text-dark">${escapeHtml(arc.nombre)}</span>
-                    <span class="code-tag" style="font-size: 0.7rem;">${escapeHtml(arc.codigo_req)}</span>
-                    ${arc.id_observacion ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size:0.68rem;">${escapeHtml(arc.id_observacion)}</span>` : ""}
-                  </div>
-                  <div class="small text-secondary mt-1">${escapeHtml(arc.referencia)}</div>
-                  <div class="text-muted mt-1" style="font-size: 0.72rem;">
-                    Subido por <strong>${escapeHtml(arc.autor)}</strong> · ${escapeHtml(arc.fecha)} · ${escapeHtml(arc.tamano)}
-                  </div>
-                </div>
-              </div>
-
-              <div class="d-flex gap-2 ms-auto">
-                <button type="button" class="btn btn-sm btn-outline-primary" data-action="preview-file" data-file-id="${escapeHtml(arc.id_archivo)}">
-                  <i class="bi bi-eye me-1"></i>Vista Previa
-                </button>
-                <button type="button" class="btn btn-sm btn-inei" data-action="download-file" data-file-id="${escapeHtml(arc.id_archivo)}">
-                  <i class="bi bi-download me-1"></i>Descargar
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderValidacionModule() {
-      const req = appState.requerimientos.find((r) => r.codigo === appState.selectedReqCode);
-      if (!req) return;
-
-      document.getElementById("valReqHeaderSummary").innerHTML = `
-        <div class="bg-light border rounded-3 p-3">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-            <span class="fw-bold small text-dark">${escapeHtml(req.area)}</span>
-            ${renderStatusBadge(req.estado_actual)}
-          </div>
-          <div class="small text-secondary">${escapeHtml(req.descripcion)}</div>
-        </div>
-      `;
-
-      const { vb, derivacion, conformidad, lastRejection, flowRestartedByRejection, historial } =
-        getValidationStateForReq(req.codigo);
-      const container = document.getElementById("validationChainContainer");
-
-      const restartAlertHtml = flowRestartedByRejection
-        ? `
-          <div class="col-12">
-            <div class="alert alert-danger border-danger-subtle mb-0 d-flex flex-wrap align-items-start gap-2 small">
-              <i class="bi bi-arrow-counterclockwise fs-5 text-danger"></i>
-              <div>
-                <div class="fw-bold">
-                  Flujo de validación reiniciado por ${escapeHtml(lastRejection.tipo)} (${escapeHtml(lastRejection.id_evento)})
-                </div>
-                <div class="mt-1"><strong>Motivo registrado:</strong> ${escapeHtml(lastRejection.motivo || "Sin detalle")}</div>
-                <div class="text-muted mt-1" style="font-size: 0.76rem;">
-                  Registrado por <strong>${escapeHtml(lastRejection.autor)}</strong> el ${escapeHtml(lastRejection.fecha)}. El proceso vuelve al <strong>Paso 1 (Visto Bueno del Área Usuaria)</strong>.
-                </div>
-              </div>
-            </div>
-          </div>
-        `
-        : "";
-
-      const step1Html = `
-        <div class="col-12 col-lg-4">
-          <div class="validation-step-card ${vb ? "completed" : "active-turn"}">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <span class="step-number-circle ${vb ? "bg-success text-white" : "bg-primary text-white"}">1</span>
-              <span class="badge bg-info text-dark">Rol: Área Usuaria (AU)</span>
-            </div>
-            <h4 class="h6 fw-bold mb-1">Visto Bueno del Área Usuaria</h4>
-            <p class="small text-muted mb-3">
-              El Área Usuaria valida o rechaza funcionalmente la solución implementada.
-            </p>
-            ${
-              vb
-                ? `<div class="bg-white border border-success-subtle rounded-2 p-2 small mb-2">
-                    <div class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Visto Bueno Aprobado (${escapeHtml(vb.id_evento)})</div>
-                    <div class="text-muted mt-1">Autor: <strong>${escapeHtml(vb.autor)}</strong></div>
-                    <div class="text-muted font-mono" style="font-size: 0.72rem;">Fecha: ${escapeHtml(vb.fecha)}</div>
-                  </div>`
-                : `
-                  <div class="d-flex flex-column gap-2">
-                    <button type="button" class="btn btn-sm btn-info text-dark fw-semibold" ${!Permissions.canDarVistoBueno() ? "disabled" : ""} data-action="validate-event" data-tipo="Visto bueno" data-req="${escapeHtml(req.codigo)}">
-                      <i class="bi bi-hand-thumbs-up-fill me-1"></i>Dar Visto Bueno (AU)
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" ${!Permissions.canDarVistoBueno() ? "disabled" : ""} data-action="open-reject" data-reject-tipo="VB" data-req="${escapeHtml(req.codigo)}">
-                      <i class="bi bi-x-circle me-1"></i>Rechazar Visto Bueno (AU)
-                    </button>
-                    ${!Permissions.canDarVistoBueno() ? `<small class="text-muted mt-1"><i class="bi bi-lock me-1"></i>Acción exclusiva del Área Usuaria (AU).</small>` : ""}
-                  </div>
-                `
-            }
-          </div>
-        </div>
-      `;
-
-      const step2Html = `
-        <div class="col-12 col-lg-4">
-          <div class="validation-step-card ${derivacion ? "completed" : vb ? "active-turn" : ""}">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <span class="step-number-circle ${derivacion ? "bg-success text-white" : vb ? "bg-primary text-white" : "bg-secondary-subtle text-secondary"}">2</span>
-              <span class="badge bg-primary">Rol: Especialista Calidad (EC)</span>
-            </div>
-            <h4 class="h6 fw-bold mb-1">Derivación del Visto Bueno</h4>
-            <p class="small text-muted mb-3">
-              El Especialista deriva el Visto Bueno aprobado al Responsable del Proyecto.
-            </p>
-            ${
-              derivacion
-                ? `<div class="bg-white border border-success-subtle rounded-2 p-2 small mb-2">
-                    <div class="text-success fw-bold"><i class="bi bi-send-check-fill me-1"></i>Derivado al RP (${escapeHtml(derivacion.id_evento)})</div>
-                    <div class="text-muted mt-1">Vinculado a: <span class="font-mono">${escapeHtml(derivacion.id_evento_previo)}</span></div>
-                    <div class="text-muted">Autor: <strong>${escapeHtml(derivacion.autor)}</strong></div>
-                    <div class="text-muted font-mono" style="font-size: 0.72rem;">Fecha: ${escapeHtml(derivacion.fecha)}</div>
-                  </div>`
-                : !vb
-                ? `<div class="alert alert-light border small text-muted mb-0">
-                    <i class="bi bi-hourglass-split me-1"></i>Bloqueado: Requiere Visto Bueno aprobado del Área Usuaria.
-                  </div>`
-                : `<div class="d-grid">
-                    <button type="button" class="btn btn-sm btn-primary fw-semibold" ${!Permissions.canDerivarVistoBueno() ? "disabled" : ""} data-action="validate-event" data-tipo="Derivación del visto bueno" data-req="${escapeHtml(req.codigo)}">
-                      <i class="bi bi-send-fill me-1"></i>Derivar Visto Bueno al RP (EC)
-                    </button>
-                    ${!Permissions.canDerivarVistoBueno() ? `<small class="text-muted mt-2"><i class="bi bi-lock me-1"></i>Acción exclusiva del Especialista (EC).</small>` : ""}
-                  </div>`
-            }
-          </div>
-        </div>
-      `;
-
-      const step3Html = `
-        <div class="col-12 col-lg-4">
-          <div class="validation-step-card ${conformidad ? "completed" : derivacion ? "active-turn" : ""}">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <span class="step-number-circle ${conformidad ? "bg-success text-white" : derivacion ? "bg-success text-white" : "bg-secondary-subtle text-secondary"}">3</span>
-              <span class="badge bg-success">Rol: Responsable Proyecto (RP)</span>
-            </div>
-            <h4 class="h6 fw-bold mb-1">Conformidad del Proyecto</h4>
-            <p class="small text-muted mb-3">
-              El Responsable del Proyecto otorga o rechaza la conformidad final tras recibir la derivación.
-            </p>
-            ${
-              conformidad
-                ? `<div class="bg-white border border-success-subtle rounded-2 p-2 small mb-2">
-                    <div class="text-success fw-bold"><i class="bi bi-patch-check-fill me-1"></i>Conformidad Emitida (${escapeHtml(conformidad.id_evento)})</div>
-                    <div class="text-muted mt-1">Vinculada a: <span class="font-mono">${escapeHtml(conformidad.id_evento_previo)}</span></div>
-                    <div class="text-muted">Autor: <strong>${escapeHtml(conformidad.autor)}</strong></div>
-                    <div class="text-muted font-mono" style="font-size: 0.72rem;">Fecha: ${escapeHtml(conformidad.fecha)}</div>
-                  </div>`
-                : !derivacion
-                ? `<div class="alert alert-light border small text-muted mb-0">
-                    <i class="bi bi-hourglass-split me-1"></i>Bloqueado: Requiere que el Especialista (EC) derive el Visto Bueno.
-                  </div>`
-                : `
-                  <div class="d-flex flex-column gap-2">
-                    <button type="button" class="btn btn-sm btn-success fw-semibold" ${!Permissions.canDarConformidad() ? "disabled" : ""} data-action="validate-event" data-tipo="Conformidad" data-req="${escapeHtml(req.codigo)}">
-                      <i class="bi bi-patch-check-fill me-1"></i>Dar Conformidad Final (RP)
-                    </button>
+// ... existing code ... -->
                     <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" ${!Permissions.canDarConformidad() ? "disabled" : ""} data-action="open-reject" data-reject-tipo="CONFORMIDAD" data-req="${escapeHtml(req.codigo)}">
                       <i class="bi bi-x-circle me-1"></i>Rechazar Conformidad (RP)
                     </button>
@@ -1963,115 +1315,50 @@
         </div>
       `;
 
-      container.innerHTML = restartAlertHtml + step1Html + step2Html + step3Html;
+      const canDownloadActa = Boolean(conformidad) && Permissions.canDescargarActaImplementacion();
+      const actaHelperText = !conformidad
+        ? `<small class="text-muted d-block mt-1"><i class="bi bi-hourglass-split me-1"></i>Se habilitará una vez otorgada la Conformidad por el Responsable del Proyecto (RP).</small>`
+        : !Permissions.canDescargarActaImplementacion()
+        ? `<small class="text-muted d-block mt-1"><i class="bi bi-lock me-1"></i>Botón habilitado exclusivamente para el Especialista de Control de Calidad (EC).</small>`
+        : `<small class="text-success d-block mt-1"><i class="bi bi-check-circle-fill me-1"></i>Conformidad emitida. Documento disponible para descarga en formato Word (.doc).</small>`;
+
+      const actaCardHtml = `
+        <div class="col-12">
+          <div class="validation-step-card ${canDownloadActa ? "completed" : ""}">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                  <span class="badge bg-primary">Documento Oficial</span>
+                  <span class="badge bg-dark">Rol Autorizado: Especialista de Control de Calidad (EC)</span>
+                </div>
+                <h4 class="h6 fw-bold mb-1" style="color: var(--inei-navy-dark);">
+                  <i class="bi bi-file-earmark-word-fill me-1 text-primary"></i>Acta de Implementación del Requerimiento
+                </h4>
+                <p class="small text-muted mb-0">
+                  Genera el documento formal en formato Word con la trazabilidad del requerimiento, observaciones subsanadas, sustentos y cadena de aprobación.
+                </p>
+                ${actaHelperText}
+              </div>
+              <div class="ms-md-auto">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary px-3 py-2 fw-semibold"
+                  ${!canDownloadActa ? "disabled" : ""}
+                  data-action="download-acta-word"
+                  data-req="${escapeHtml(req.codigo)}"
+                >
+                  <i class="bi bi-file-earmark-word me-1"></i>Descargar Acta de Implementación (.doc)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = restartAlertHtml + step1Html + step2Html + step3Html + actaCardHtml;
 
       document.getElementById("valHistoryCount").textContent = `${historial.length} evento(s)`;
-      const histContainer = document.getElementById("valHistoryContainer");
-
-      histContainer.innerHTML =
-        historial.length === 0
-          ? `<div class="text-muted small">Aún no se han registrado eventos de visto bueno, derivación o conformidad para este requerimiento.</div>`
-          : `<div class="d-flex flex-column gap-2">` +
-            [...historial]
-              .reverse()
-              .map((ev) => {
-                const isRejected = String(ev.tipo).toLowerCase().includes("rechazad");
-                const badgeClass = isRejected
-                  ? "bg-danger"
-                  : ev.tipo === "Conformidad"
-                  ? "bg-success"
-                  : ev.tipo === "Derivación del visto bueno"
-                  ? "bg-primary"
-                  : "bg-info text-dark";
-                return `
-                  <div class="border rounded-3 p-2 px-3 ${isRejected ? "bg-danger-subtle border-danger-subtle" : "bg-light"}">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="code-tag" style="font-size: 0.72rem;">${escapeHtml(ev.id_evento)}</span>
-                        <span class="badge ${badgeClass}">${escapeHtml(ev.tipo)}</span>
-                        ${ev.id_evento_previo ? `<span class="text-muted font-mono" style="font-size: 0.72rem;">Ref: ${escapeHtml(ev.id_evento_previo)}</span>` : ""}
-                      </div>
-                      <span class="text-muted font-mono" style="font-size: 0.73rem;">${escapeHtml(ev.fecha)}</span>
-                    </div>
-                    ${ev.motivo ? `<div class="small text-dark mt-1"><strong>Motivo del rechazo:</strong> ${escapeHtml(ev.motivo)}</div>` : ""}
-                    <div class="text-muted mt-1" style="font-size: 0.74rem;">Registrado por: <strong>${escapeHtml(ev.autor)}</strong></div>
-                  </div>
-                `;
-              })
-              .join("") +
-            `</div>`;
-    }
-
-    /* ==========================================================================
-       7. ACCIONES DE NEGOCIO Y MANEJO DE EVENTOS
-       ========================================================================== */
-    function exportReportCsv() {
-      const headers = [
-        "Codigo",
-        "Area_Origen",
-        "Registrado_Por",
-        "Perfil_Registro",
-        "Estado_Actual",
-        "Fecha_Registro",
-        "Carpeta_Drive",
-        "Total_Observaciones",
-        "Visto_Bueno_AU",
-        "Derivacion_EC",
-        "Conformidad_RP"
-      ];
-
-      const rows = appState.requerimientos.map((r) => {
-        const obsCount = appState.observaciones.filter((o) => o.codigo_req === r.codigo).length;
-        const val = getValidationStateForReq(r.codigo);
-        return [
-          r.codigo,
-          `"${String(r.area).replace(/"/g, '""')}"`,
-          `"${String(r.registro_por).replace(/"/g, '""')}"`,
-          r.perfil_registro,
-          `"${r.estado_actual}"`,
-          r.fecha_registro,
-          `"${r.drive_folder_url || ""}"`,
-          obsCount,
-          val.vb ? `"Sí (${val.vb.fecha})"` : "Pendiente",
-          val.derivacion ? `"Sí (${val.derivacion.fecha})"` : "Pendiente",
-          val.conformidad ? `"Sí (${val.conformidad.fecha})"` : "Pendiente"
-        ].join(",");
-      });
-
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `Reporte_Requerimientos_INEI_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      UiOverlay.toast("Reporte descargado correctamente.", "success");
-    }
-
-    function previewArchivoById(idArchivo) {
-      const arc = appState.archivos.find((a) => a.id_archivo === idArchivo);
-      if (!arc) return;
-
-      document.getElementById("previewModalTitle").innerHTML = `<i class="bi bi-eye me-2"></i>Vista Previa · ${escapeHtml(arc.nombre)}`;
-      document.getElementById("previewModalMeta").textContent = `${arc.codigo_req} · ${arc.tamano} · ${arc.fecha}`;
-
-      const dlBtn = document.getElementById("previewModalDownloadBtn");
-      dlBtn.setAttribute("data-action", "download-file");
-      dlBtn.setAttribute("data-file-id", arc.id_archivo);
-
-      const bodyEl = document.getElementById("previewModalBody");
-      if (arc.url_preview) {
-        bodyEl.innerHTML = `<iframe src="${escapeHtml(arc.url_preview)}" title="Vista previa de ${escapeHtml(arc.nombre)}" class="w-100 rounded border bg-white" style="height: 460px;"></iframe>`;
-      } else {
-        bodyEl.innerHTML = `<div class="text-center py-4 bg-white rounded border small text-muted">Vista previa no disponible para este archivo. Utilice el botón Descargar.</div>`;
-      }
-
-      UiOverlay.Modal.getInstance("#modalPreviewArchivo").show();
-    }
-
+// ... existing code ... -->
     function downloadArchivoById(idArchivo) {
       const arc = appState.archivos.find((a) => a.id_archivo === idArchivo);
       if (!arc || !arc.url_download) return;
@@ -2079,497 +1366,325 @@
       UiOverlay.toast(`Iniciando descarga de "${arc.nombre}"...`, "primary");
     }
 
+    function downloadActaImplementacionWord(codigoReq) {
+      if (!Permissions.canDescargarActaImplementacion()) {
+        UiOverlay.toast("Solo el Especialista de Control de Calidad (EC) puede descargar este documento.", "warning");
+        return;
+      }
+
+      const req = appState.requerimientos.find((r) => r.codigo === codigoReq);
+      if (!req) return;
+
+      const val = getValidationStateForReq(req.codigo);
+      if (!val.conformidad) {
+        UiOverlay.toast("El Acta de Implementación solo se habilita tras la Conformidad del Responsable del Proyecto.", "warning");
+        return;
+      }
+
+      const obsList = appState.observaciones.filter((o) => o.codigo_req === req.codigo);
+      const filesList = appState.archivos.filter((a) => a.codigo_req === req.codigo);
+      const fechaEmision = new Date().toLocaleDateString("es-PE", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      const obsRowsHtml =
+        obsList.length === 0
+          ? `<tr><td colspan="4" style="padding:8px; border:1px solid #CBD5E1; color:#475569; text-align:center;">No se registraron observaciones durante la revisión funcional del requerimiento.</td></tr>`
+          : obsList
+              .map((obs) => {
+                const subs = appState.subsanaciones.filter((s) => s.id_observacion === obs.id_observacion);
+                const subText =
+                  subs.length > 0
+                    ? subs.map((s) => `${escapeHtml(s.respuesta)} (${escapeHtml(s.autor)} - ${escapeHtml(s.fecha)})`).join("<br/>")
+                    : "Sin subsanación registrada";
+                return `
+                  <tr>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1; font-weight:bold;">${escapeHtml(obs.id_observacion)}</td>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1;">${escapeHtml(obs.descripcion)}<br/><span style="font-size:9pt; color:#64748B;">Por: ${escapeHtml(obs.autor)} (${escapeHtml(obs.fecha)})</span></td>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1;">${subs.length > 0 ? "Subsanada" : "Pendiente"}</td>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1;">${subText}</td>
+                  </tr>
+                `;
+              })
+              .join("");
+
+      const filesRowsHtml =
+        filesList.length === 0
+          ? `<tr><td colspan="4" style="padding:8px; border:1px solid #CBD5E1; color:#475569; text-align:center;">No se registraron documentos adjuntos adicionales.</td></tr>`
+          : filesList
+              .map(
+                (f) => `
+                  <tr>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1; font-weight:bold;">${escapeHtml(f.id_archivo)}</td>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1;">${escapeHtml(f.nombre)}</td>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1;">${escapeHtml(f.referencia || "Sustento del requerimiento")}</td>
+                    <td style="padding:6px 8px; border:1px solid #CBD5E1;">${escapeHtml(f.fecha)}</td>
+                  </tr>
+                `
+              )
+              .join("");
+
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>Acta de Implementación - ${escapeHtml(req.codigo)}</title>
+          <style>
+            @page Section1 {
+              size: 21cm 29.7cm;
+              margin: 2cm 2cm 2cm 2cm;
+            }
+            div.Section1 { page: Section1; }
+            body {
+              font-family: Calibri, Arial, sans-serif;
+              font-size: 10.5pt;
+              color: #1E293B;
+              line-height: 1.4;
+            }
+            .header-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 14px;
+            }
+            .header-banner {
+              background-color: #0F2C59;
+              color: #FFFFFF;
+              padding: 12px 16px;
+              border: 1px solid #0F2C59;
+            }
+            .doc-title {
+              text-align: center;
+              font-size: 14pt;
+              font-weight: bold;
+              color: #0F2C59;
+              margin: 14px 0 4px 0;
+              text-transform: uppercase;
+            }
+            .doc-subtitle {
+              text-align: center;
+              font-size: 11pt;
+              font-weight: bold;
+              color: #1B4965;
+              margin: 0 0 16px 0;
+            }
+            .section-heading {
+              background-color: #EFF6FF;
+              color: #0F2C59;
+              font-weight: bold;
+              font-size: 10.5pt;
+              padding: 6px 10px;
+              border-left: 4px solid #0F2C59;
+              margin: 14px 0 8px 0;
+              text-transform: uppercase;
+            }
+            .data-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 12px;
+              font-size: 10pt;
+            }
+            .data-table th {
+              background-color: #F1F5F9;
+              color: #0F2C59;
+              text-align: left;
+              padding: 6px 8px;
+              border: 1px solid #CBD5E1;
+              font-weight: bold;
+            }
+            .data-table td {
+              padding: 6px 8px;
+              border: 1px solid #CBD5E1;
+              vertical-align: top;
+            }
+            .desc-box {
+              border: 1px solid #CBD5E1;
+              background-color: #F8FAFC;
+              padding: 10px 12px;
+              margin-bottom: 12px;
+              font-size: 10pt;
+            }
+            .sign-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-top: 26px;
+              font-size: 9.5pt;
+            }
+            .sign-table td {
+              width: 33.33%;
+              text-align: center;
+              padding: 36px 8px 8px 8px;
+              border: 1px solid #CBD5E1;
+              vertical-align: bottom;
+            }
+            .sign-line {
+              border-top: 1px solid #334155;
+              margin: 0 auto 4px auto;
+              width: 85%;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="Section1">
+            <table class="header-table">
+              <tr>
+                <td class="header-banner">
+                  <div style="font-size:11pt; font-weight:bold;">INSTITUTO NACIONAL DE ESTADÍSTICA E INFORMÁTICA (INEI)</div>
+                  <div style="font-size:9.5pt; color:#E2E8F0;">Área de Sistemas y Monitoreo Informático · Proyecto: Evaluación Docente para el Ascenso 2026</div>
+                </td>
+              </tr>
+            </table>
+
+            <div class="doc-title">ACTA DE IMPLEMENTACIÓN DEL REQUERIMIENTO</div>
+            <div class="doc-subtitle">Código de Requerimiento: ${escapeHtml(req.codigo)} · Fecha de Emisión: ${escapeHtml(fechaEmision)}</div>
+
+            <div class="section-heading">I. Datos Generales del Requerimiento</div>
+            <table class="data-table">
+              <tr>
+                <th style="width:28%;">Código Único</th>
+                <td style="width:22%; font-weight:bold;">${escapeHtml(req.codigo)}</td>
+                <th style="width:24%;">Fecha de Registro</th>
+                <td style="width:26%;">${escapeHtml(req.fecha_registro)}</td>
+              </tr>
+              <tr>
+                <th>Área Usuaria Solicitante</th>
+                <td colspan="3">${escapeHtml(req.area)}</td>
+              </tr>
+              <tr>
+                <th>Registrado Por</th>
+                <td>${escapeHtml(req.registro_por)} (${escapeHtml(req.perfil_registro)})</td>
+                <th>Estado Actual</th>
+                <td style="font-weight:bold; color:#15803D;">${escapeHtml(req.estado_actual)}</td>
+              </tr>
+              <tr>
+                <th>Carpeta Documental Drive</th>
+                <td colspan="3" style="font-size:9pt;">${escapeHtml(req.drive_folder_url || "No especificada")}</td>
+              </tr>
+            </table>
+
+            <div class="section-heading">II. Alcance y Descripción Funcional Implementada</div>
+            <div class="desc-box">${escapeHtml(req.descripcion)}</div>
+
+            <div class="section-heading">III. Control de Calidad, Observaciones y Subsanaciones</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:14%;">Código</th>
+                  <th style="width:38%;">Observación Registrada</th>
+                  <th style="width:14%;">Estado</th>
+                  <th style="width:34%;">Subsanación Vinculada</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${obsRowsHtml}
+              </tbody>
+            </table>
+
+            <div class="section-heading">IV. Sustentos y Evidencias Documentales</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:14%;">ID Archivo</th>
+                  <th style="width:34%;">Nombre del Documento</th>
+                  <th style="width:36%;">Referencia</th>
+                  <th style="width:16%;">Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filesRowsHtml}
+              </tbody>
+            </table>
+
+            <div class="section-heading">V. Cadena de Validación y Conformidad Institucional</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:28%;">Etapa de Validación</th>
+                  <th style="width:14%;">ID Evento</th>
+                  <th style="width:38%;">Responsable / Rol</th>
+                  <th style="width:20%;">Fecha y Hora</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. Visto Bueno Funcional</td>
+                  <td>${escapeHtml(val.vb ? val.vb.id_evento : "—")}</td>
+                  <td>${escapeHtml(val.vb ? val.vb.autor : "—")}</td>
+                  <td>${escapeHtml(val.vb ? val.vb.fecha : "—")}</td>
+                </tr>
+                <tr>
+                  <td>2. Derivación de Visto Bueno</td>
+                  <td>${escapeHtml(val.derivacion ? val.derivacion.id_evento : "—")}</td>
+                  <td>${escapeHtml(val.derivacion ? val.derivacion.autor : "—")}</td>
+                  <td>${escapeHtml(val.derivacion ? val.derivacion.fecha : "—")}</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:bold; color:#15803D;">3. Conformidad Final</td>
+                  <td style="font-weight:bold;">${escapeHtml(val.conformidad.id_evento)}</td>
+                  <td style="font-weight:bold;">${escapeHtml(val.conformidad.autor)}</td>
+                  <td style="font-weight:bold;">${escapeHtml(val.conformidad.fecha)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p style="font-size:10pt; margin-top:14px; text-align:justify;">
+              En señal de conformidad con la implementación funcional verificada y aprobada en el marco del Proyecto
+              <strong>Evaluación Docente para el Ascenso 2026</strong>, se emite la presente Acta de Implementación del Requerimiento
+              <strong>${escapeHtml(req.codigo)}</strong>.
+            </p>
+
+            <table class="sign-table">
+              <tr>
+                <td>
+                  <div class="sign-line"></div>
+                  <strong>${escapeHtml(val.vb ? val.vb.autor : "Área Usuaria (AU)")}</strong><br/>
+                  <span>Visto Bueno Funcional</span><br/>
+                  <span style="color:#64748B;">${escapeHtml(val.vb ? val.vb.fecha : "")}</span>
+                </td>
+                <td>
+                  <div class="sign-line"></div>
+                  <strong>${escapeHtml(appState.user ? appState.user.nombre : "Especialista de Control de Calidad (EC)")}</strong><br/>
+                  <span>Especialista de Control de Calidad</span><br/>
+                  <span style="color:#64748B;">Emisión de Acta: ${escapeHtml(fechaEmision)}</span>
+                </td>
+                <td>
+                  <div class="sign-line"></div>
+                  <strong>${escapeHtml(val.conformidad.autor)}</strong><br/>
+                  <span>Responsable del Proyecto (RP)</span><br/>
+                  <span style="color:#64748B;">Conformidad: ${escapeHtml(val.conformidad.fecha)}</span>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\uFEFF", wordHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Acta_Implementacion_${req.codigo}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      UiOverlay.toast(`Acta de Implementación (${req.codigo}) descargada en formato Word.`, "success");
+    }
+
     function renderPendingFilesList() {
-      const box = document.getElementById("selectedFilesPreview");
-      if (appState.pendingFiles.length === 0) {
-        box.innerHTML = "";
-        return;
-      }
-      box.innerHTML = appState.pendingFiles
-        .map(
-          (f, i) => `
-            <div class="d-flex justify-content-between align-items-center bg-light border rounded-2 px-2 py-1 small">
-              <span class="text-truncate"><i class="bi bi-file-earmark me-1 text-primary"></i>${escapeHtml(f.name)} <span class="text-muted">(${formatBytes(f.size)})</span></span>
-              <button type="button" class="btn btn-sm text-danger p-0 ms-2" data-action="remove-pending-file" data-idx="${i}" aria-label="Quitar archivo">
-                <i class="bi bi-x-lg"></i>
-              </button>
-            </div>
-          `
-        )
-        .join("");
-    }
-
-    async function executeValidationDecision(tipoEvento, codigoReq, motivo = "") {
-      try {
-        const res = await apiPost(
-          {
-            action: "registrarValidacion",
-            codigo_req: codigoReq,
-            tipo: tipoEvento,
-            motivo
-          },
-          "Registrando decisión de validación..."
-        );
-        if (!res.ok) {
-          UiOverlay.toast(res.error || "No se pudo completar la operación.", "danger");
-          return;
-        }
-        applyDatabaseSnapshot(res.data);
-        renderAllModules();
-        const isRejection = tipoEvento.toLowerCase().includes("rechazad");
-        UiOverlay.toast(
-          isRejection
-            ? `${tipoEvento} (${res.id_evento}): flujo reiniciado al Paso 1.`
-            : `${tipoEvento} (${res.id_evento}) registrado correctamente.`,
-          isRejection ? "danger" : "success"
-        );
-      } catch (err) {
-        UiOverlay.toast(err.message, "danger");
-      }
-    }
-
-    /* ==========================================================================
-       8. DELEGACIÓN CENTRALIZADA DE EVENTOS (SIN INLINE HANDLERS)
-       ========================================================================== */
-    document.addEventListener("click", async (e) => {
-      const modalTrigger = e.target.closest('[data-bs-toggle="modal"]');
-      if (modalTrigger) {
-        e.preventDefault();
-        const targetSelector = modalTrigger.getAttribute("data-bs-target");
-        UiOverlay.Modal.getInstance(targetSelector).show();
-        return;
-      }
-
-      const modalClose = e.target.closest('[data-bs-dismiss="modal"]');
-      if (modalClose) {
-        UiOverlay.Modal.getInstance(modalClose.closest(".modal")).hide();
-        return;
-      }
-
-      const toastClose = e.target.closest('[data-bs-dismiss="toast"]');
-      if (toastClose) {
-        const toastEl = toastClose.closest(".toast");
-        if (toastEl) {
-          toastEl.classList.remove("show");
-          toastEl.style.display = "none";
-        }
-        return;
-      }
-
-      const tabTrigger = e.target.closest('[data-bs-toggle="pill"], [data-bs-toggle="tab"]');
-      if (tabTrigger) {
-        e.preventDefault();
-        UiOverlay.Tab.getInstance(tabTrigger).show();
-        return;
-      }
-
-      const actionBtn = e.target.closest("[data-action]");
-      if (!actionBtn) return;
-
-      const action = actionBtn.getAttribute("data-action");
-
-      if (action === "sync-cloud") {
-        await syncFromServer(true);
-      } else if (action === "logout") {
-        try {
-          if (appState.token) {
-            await apiPost({ action: "logout" }, "Cerrando sesión...");
-          }
-        } catch (err) {
-          console.warn("Cierre local de sesión:", err.message);
-        }
-        handleSessionExpired();
-      } else if (action === "export-csv") {
-        exportReportCsv();
-      } else if (action === "open-new-req") {
-        if (!Permissions.canRegistrarReq()) return;
-        document.getElementById("formNuevoReq").reset();
-        document.getElementById("nuevoReqErrorBox").classList.add("d-none");
-        document.getElementById("modalReqAutor").value = `${appState.user.nombre} (${appState.user.perfil})`;
-        UiOverlay.Modal.getInstance("#modalNuevoReq").show();
-      } else if (action === "reset-filters") {
-        document.getElementById("filterReqCodigo").value = "";
-        document.getElementById("filterReqEstado").value = "";
-        renderRequerimientosTable();
-      } else if (action === "nav-req") {
-        const reqCode = actionBtn.getAttribute("data-req");
-        const tabId = actionBtn.getAttribute("data-tab");
-        appState.selectedReqCode = reqCode;
-        syncRequirementSelectors();
-        renderSeguimientoModule();
-        renderValidacionModule();
-        if (tabId === "tab-archivos") {
-          document.getElementById("filterFilesByReq").value = reqCode;
-          document.getElementById("fileReqSelect").value = reqCode;
-          updateObsSelectForFiles();
-          renderArchivosModule();
-        }
-        UiOverlay.Tab.getInstance(`#${tabId}`).show();
+// ... existing code ... -->
       } else if (action === "preview-file") {
         previewArchivoById(actionBtn.getAttribute("data-file-id"));
       } else if (action === "download-file") {
         downloadArchivoById(actionBtn.getAttribute("data-file-id"));
+      } else if (action === "download-acta-word") {
+        downloadActaImplementacionWord(actionBtn.getAttribute("data-req"));
       } else if (action === "remove-pending-file") {
         const idx = Number(actionBtn.getAttribute("data-idx"));
         appState.pendingFiles.splice(idx, 1);
-        renderPendingFilesList();
-      } else if (action === "validate-event") {
-        const tipo = actionBtn.getAttribute("data-tipo");
-        const reqCode = actionBtn.getAttribute("data-req");
-        await executeValidationDecision(tipo, reqCode);
-      } else if (action === "open-reject") {
-        const rTipo = actionBtn.getAttribute("data-reject-tipo");
-        const reqCode = actionBtn.getAttribute("data-req");
-        document.getElementById("formRechazoValidacion").reset();
-        document.getElementById("rechazoErrorBox").classList.add("d-none");
-        document.getElementById("rechazoTipoInput").value = rTipo;
-        document.getElementById("rechazoCodigoReqInput").value = reqCode;
-        document.getElementById("modalRechazoTitle").innerHTML =
-          rTipo === "VB"
-            ? `<i class="bi bi-x-octagon-fill me-2"></i>Rechazar Visto Bueno (Área Usuaria)`
-            : `<i class="bi bi-x-octagon-fill me-2"></i>Rechazar Conformidad (Responsable del Proyecto)`;
-        document.getElementById("rechazoResumenBox").innerHTML = `
-          <div><strong>Requerimiento:</strong> <span class="code-tag">${escapeHtml(reqCode)}</span></div>
-          <div class="mt-1"><strong>Responsable:</strong> ${escapeHtml(appState.user.nombre)} (${escapeHtml(appState.user.perfil)})</div>
-          <div class="text-danger mt-2" style="font-size: 0.78rem;">
-            <i class="bi bi-arrow-counterclockwise me-1"></i>Al confirmar el rechazo, el flujo se reiniciará desde el <strong>Paso 1 (Visto Bueno del Área Usuaria)</strong>.
-          </div>
-        `;
-        UiOverlay.Modal.getInstance("#modalRechazoValidacion").show();
-      }
-    });
-
-    document.addEventListener("submit", async (e) => {
-      if (e.target.classList.contains("form-subsanar-obs")) {
-        e.preventDefault();
-        if (!Permissions.canSubsanarObs()) return;
-        const obsId = e.target.getAttribute("data-obs-id");
-        const input = e.target.querySelector("input");
-        const respuesta = (input.value || "").trim();
-        if (!respuesta) return;
-
-        try {
-          const res = await apiPost(
-            { action: "subsanarObservacion", id_observacion: obsId, respuesta },
-            "Registrando subsanación..."
-          );
-          if (!res.ok) {
-            UiOverlay.toast(res.error || "Error al registrar subsanación.", "danger");
-            return;
-          }
-          applyDatabaseSnapshot(res.data);
-          renderAllModules();
-          UiOverlay.toast(`Subsanación ${res.id_subsanacion} registrada para ${obsId}.`, "success");
-        } catch (err) {
-          UiOverlay.toast(err.message, "danger");
-        }
-      }
-    });
-
-    /* ==========================================================================
-       9. FORMULARIOS PRINCIPALES Y ARRANQUE
-       ========================================================================== */
-    document.getElementById("formLogin").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmailInput").value.trim();
-      const password = document.getElementById("loginPassInput").value;
-      const errBox = document.getElementById("loginErrorAlert");
-
-      if (!hasValidServiceUrl()) {
-        errBox.textContent = "Configure primero el enlace del servicio backend mediante el ícono superior.";
-        errBox.classList.remove("d-none");
-        return;
-      }
-
-      try {
-        const res = await apiPost({ action: "login", email, password }, "Validando credenciales...");
-        if (!res.ok) {
-          errBox.textContent = res.error || "Credenciales incorrectas.";
-          errBox.classList.remove("d-none");
-          return;
-        }
-        errBox.classList.add("d-none");
-        appState.token = res.token;
-        appState.user = res.user;
-        persistSession();
-        applyDatabaseSnapshot(res.data);
-
-        document.getElementById("loginScreen").classList.add("d-none");
-        document.getElementById("appWrapper").classList.remove("d-none");
-        renderAllModules();
-        UiOverlay.toast(`Bienvenido(a), ${res.user.nombre}.`, "success");
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove("d-none");
-      }
-    });
-
-    document.getElementById("togglePassBtn").addEventListener("click", function () {
-      const input = document.getElementById("loginPassInput");
-      const icon = this.querySelector("i");
-      if (input.type === "password") {
-        input.type = "text";
-        icon.className = "bi bi-eye-slash";
-      } else {
-        input.type = "password";
-        icon.className = "bi bi-eye";
-      }
-    });
-
-    document.getElementById("formCambiarPassword").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const actual = document.getElementById("inputPassActual").value;
-      const nueva = document.getElementById("inputPassNueva").value;
-      const confirm = document.getElementById("inputPassConfirm").value;
-      const errBox = document.getElementById("passChangeError");
-
-      if (nueva !== confirm) {
-        errBox.textContent = "La confirmación no coincide con la nueva contraseña.";
-        errBox.classList.remove("d-none");
-        return;
-      }
-      errBox.classList.add("d-none");
-
-      try {
-        const res = await apiPost(
-          { action: "cambiarPassword", passwordActual: actual, passwordNueva: nueva },
-          "Actualizando contraseña..."
-        );
-        if (!res.ok) {
-          errBox.textContent = res.error || "No se pudo actualizar la contraseña.";
-          errBox.classList.remove("d-none");
-          return;
-        }
-        document.getElementById("formCambiarPassword").reset();
-        UiOverlay.Modal.getInstance("#modalCambiarPassword").hide();
-        UiOverlay.toast("Contraseña actualizada correctamente.", "success");
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove("d-none");
-      }
-    });
-
-    document.getElementById("formNuevoReq").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!Permissions.canRegistrarReq()) return;
-
-      const area = document.getElementById("modalReqArea").value.trim();
-      const descripcion = document.getElementById("modalReqDescripcion").value.trim();
-      const errBox = document.getElementById("nuevoReqErrorBox");
-
-      if (!area || !descripcion) {
-        errBox.textContent = "Debe seleccionar el Área de Origen e ingresar la Descripción.";
-        errBox.classList.remove("d-none");
-        return;
-      }
-      errBox.classList.add("d-none");
-
-      const filesInput = document.getElementById("modalReqFiles");
-      const rawFiles = filesInput && filesInput.files ? Array.from(filesInput.files) : [];
-
-      try {
-        const encodedFiles = await Promise.all(rawFiles.map((f) => validateAndEncodeFile(f)));
-        UiOverlay.Modal.getInstance("#modalNuevoReq").hide();
-
-        const res = await apiPost(
-          { action: "crearRequerimiento", area, descripcion, archivos: encodedFiles },
-          "Creando requerimiento y carpeta en Drive..."
-        );
-        if (!res.ok) {
-          UiOverlay.toast(res.error || "No se pudo registrar el requerimiento.", "danger");
-          return;
-        }
-        appState.selectedReqCode = res.codigo;
-        applyDatabaseSnapshot(res.data);
-        renderAllModules();
-        UiOverlay.toast(`Requerimiento ${res.codigo} registrado con carpeta dedicada en Drive.`, "success");
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove("d-none");
-      }
-    });
-
-    document.getElementById("formActualizarEstado").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!Permissions.canActualizarEstado()) return;
-      const req = appState.requerimientos.find((r) => r.codigo === appState.selectedReqCode);
-      if (!req) return;
-
-      const nuevoEstado = document.getElementById("segNuevoEstadoSelect").value;
-      if (nuevoEstado === req.estado_actual) {
-        UiOverlay.toast("Seleccione un estado diferente al estado actual.", "warning");
-        return;
-      }
-
-      try {
-        const res = await apiPost(
-          { action: "actualizarEstado", codigo_req: req.codigo, nuevo_estado: nuevoEstado },
-          "Actualizando estado..."
-        );
-        if (!res.ok) {
-          UiOverlay.toast(res.error || "No se pudo actualizar el estado.", "danger");
-          return;
-        }
-        applyDatabaseSnapshot(res.data);
-        renderAllModules();
-        UiOverlay.toast(`Estado de ${req.codigo} actualizado a "${nuevoEstado}".`, "success");
-      } catch (err) {
-        UiOverlay.toast(err.message, "danger");
-      }
-    });
-
-    document.getElementById("formNuevaObservacion").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!Permissions.canRegistrarObs()) return;
-      const req = appState.requerimientos.find((r) => r.codigo === appState.selectedReqCode);
-      if (!req) return;
-
-      const desc = document.getElementById("obsDescripcionInput").value.trim();
-      if (!desc) return;
-
-      try {
-        const res = await apiPost(
-          { action: "registrarObservacion", codigo_req: req.codigo, descripcion: desc },
-          "Registrando observación..."
-        );
-        if (!res.ok) {
-          UiOverlay.toast(res.error || "Error al registrar observación.", "danger");
-          return;
-        }
-        document.getElementById("obsDescripcionInput").value = "";
-        applyDatabaseSnapshot(res.data);
-        renderAllModules();
-        UiOverlay.toast(`Observación ${res.id_observacion} vinculada a ${req.codigo}.`, "danger");
-      } catch (err) {
-        UiOverlay.toast(err.message, "danger");
-      }
-    });
-
-    document.getElementById("formSubirArchivo").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!Permissions.canSubirArchivos()) return;
-
-      const codigoReq = document.getElementById("fileReqSelect").value;
-      const idObs = document.getElementById("fileObsOptionalSelect").value || "";
-      const refText = document.getElementById("fileReferenciaInput").value.trim();
-
-      if (!codigoReq || appState.pendingFiles.length === 0) {
-        UiOverlay.toast("Seleccione el requerimiento destino y al menos un archivo.", "warning");
-        return;
-      }
-
-      try {
-        const encodedFiles = await Promise.all(appState.pendingFiles.map((f) => validateAndEncodeFile(f)));
-        const res = await apiPost(
-          {
-            action: "subirArchivos",
-            codigo_req: codigoReq,
-            id_observacion: idObs,
-            referencia: refText,
-            archivos: encodedFiles
-          },
-          `Subiendo archivo(s) a la carpeta ${codigoReq} en Drive...`
-        );
-        if (!res.ok) {
-          UiOverlay.toast(res.error || "Error al subir archivos.", "danger");
-          return;
-        }
-        appState.pendingFiles = [];
-        document.getElementById("fileUploadInput").value = "";
-        document.getElementById("fileReferenciaInput").value = "";
-        renderPendingFilesList();
-        applyDatabaseSnapshot(res.data);
-        renderAllModules();
-        UiOverlay.toast(`Archivo(s) guardados en la carpeta ${codigoReq} de Google Drive.`, "success");
-      } catch (err) {
-        UiOverlay.toast(err.message, "danger");
-      }
-    });
-
-    document.getElementById("formRechazoValidacion").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const tipo = document.getElementById("rechazoTipoInput").value;
-      const codigoReq = document.getElementById("rechazoCodigoReqInput").value;
-      const motivo = document.getElementById("rechazoMotivoInput").value.trim();
-      const errBox = document.getElementById("rechazoErrorBox");
-
-      if (!motivo) {
-        errBox.textContent = "Debe ingresar el motivo del rechazo.";
-        errBox.classList.remove("d-none");
-        return;
-      }
-      errBox.classList.add("d-none");
-      UiOverlay.Modal.getInstance("#modalRechazoValidacion").hide();
-
-      const tipoEvento = tipo === "VB" ? "Visto bueno rechazado" : "Conformidad rechazada";
-      await executeValidationDecision(tipoEvento, codigoReq, motivo);
-    });
-
-    // Listeners de filtros y zona de archivos
-    document.getElementById("filterReqCodigo").addEventListener("input", renderRequerimientosTable);
-    document.getElementById("filterReqEstado").addEventListener("change", renderRequerimientosTable);
-    document.getElementById("fileReqSelect").addEventListener("change", updateObsSelectForFiles);
-    document.getElementById("filterFilesByReq").addEventListener("change", renderArchivosModule);
-
-    document.getElementById("segReqSelector").addEventListener("change", (e) => {
-      appState.selectedReqCode = e.target.value;
-      syncRequirementSelectors();
-      renderSeguimientoModule();
-      renderValidacionModule();
-    });
-
-    document.getElementById("valReqSelector").addEventListener("change", (e) => {
-      appState.selectedReqCode = e.target.value;
-      syncRequirementSelectors();
-      renderSeguimientoModule();
-      renderValidacionModule();
-    });
-
-    const dropzoneEl = document.getElementById("fileDropzone");
-    const fileInputEl = document.getElementById("fileUploadInput");
-
-    dropzoneEl.addEventListener("click", () => {
-      if (Permissions.canSubirArchivos()) fileInputEl.click();
-    });
-    dropzoneEl.addEventListener("keydown", (e) => {
-      if ((e.key === "Enter" || e.key === " ") && Permissions.canSubirArchivos()) {
-        e.preventDefault();
-        fileInputEl.click();
-      }
-    });
-    dropzoneEl.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzoneEl.classList.add("dragover");
-    });
-    dropzoneEl.addEventListener("dragleave", () => dropzoneEl.classList.remove("dragover"));
-    dropzoneEl.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropzoneEl.classList.remove("dragover");
-      if (Permissions.canSubirArchivos() && e.dataTransfer && e.dataTransfer.files.length > 0) {
-        Array.from(e.dataTransfer.files).forEach((f) => appState.pendingFiles.push(f));
-        renderPendingFilesList();
-      }
-    });
-    fileInputEl.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files.length > 0) {
-        Array.from(e.target.files).forEach((f) => appState.pendingFiles.push(f));
-        renderPendingFilesList();
-      }
-    });
-
-    function updateServiceBanner() {
-      const configured = hasValidServiceUrl();
-      document.getElementById("serviceUnconfiguredBanner").classList.toggle("d-none", configured);
-    }
-
-    // Inicialización al cargar
-    updateServiceBanner();
-    if (restoreSession() && hasValidServiceUrl()) {
-      document.getElementById("loginScreen").classList.add("d-none");
-      document.getElementById("appWrapper").classList.remove("d-none");
-      applyRoleUiPermissions();
-      syncFromServer(false);
-    }
-  </script>
-</body>
-</html>
+// ... existing code ... -->
