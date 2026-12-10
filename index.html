@@ -1148,7 +1148,7 @@
       pendingFiles: []
     };
 
-    function setLoader(visible, title = "Procesando solicitud...", subtitle = "Sincronizando con Google Sheets y Drive") {
+    function setLoader(visible, title = "Procesando solicitud...", subtitle = "Cargando") {
       const overlay = document.getElementById("cloudLoaderOverlay");
       if (!overlay) return;
       document.getElementById("cloudLoaderTitle").textContent = title;
